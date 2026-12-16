@@ -5051,8 +5051,10 @@ function hsCompact(k, sc) {
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.35.1' };
-const olDev = () => DB.settings.dev || (DB.settings.dev = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.35.2' };
+/* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
+if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
+const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
 const olOn = () => DB.settings.online === true;
 async function olFetch(path, opt = {}) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
@@ -6614,76 +6616,6 @@ if (DB.settings.online === undefined) { const o = document.createElement('div');
   o.querySelectorAll('button').forEach(b => b.onclick = () => { DB.settings.online = b.dataset.v === '1'; persist(); o.classList.add('out'); setTimeout(() => o.remove(), 400); titleSeq(); }); }
 else titleSeq();
 
-/* =========================================================
-   개발용 치트 (DEV) — 출시 전 build.py 의 DEV = False 로 통째로 빠짐
-   켜기: 시작 화면 제목을 2초 안에 5번 탭 → 오른쪽 가장자리 🛠 버튼
-   ========================================================= */
-(function () {
-  const css = `#devBtn{position:fixed;right:4px;top:42%;opacity:.75;z-index:9000;width:38px;height:38px;border-radius:50%;border:1.5px solid #ff8a3d;background:#1a1a1acc;color:#ff8a3d;font-size:18px;display:none;cursor:pointer}
-  #devBtn.on{display:block}
-  .devp h3{margin:0 0 6px}.devp h4{margin:12px 0 6px;font-size:13px;color:#ff8a3d;letter-spacing:1px}
-  .devp .row{display:flex;flex-wrap:wrap;gap:6px}.devp .row .btn{flex:1 1 30%;min-height:34px;padding:4px 6px;font-size:13px;white-space:nowrap}
-  .devp small{display:block;opacity:.6;font-size:11px;margin-top:4px}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  const b = document.createElement('button'); b.id = 'devBtn'; b.textContent = '🛠'; b.dataset.act = 'dev-panel'; document.body.appendChild(b);
-  const sync = () => b.classList.toggle('on', !!DB.settings.dev);
-  sync();
-  let taps = [];
-  document.addEventListener('click', e => {
-    if (!e.target.closest('#scr-home h1')) return;
-    const t = performance.now(); taps = taps.filter(x => t - x < 2000); taps.push(t);
-    if (taps.length >= 5) { taps = []; DB.settings.dev = !DB.settings.dev; persist(); sync(); toast(DB.settings.dev ? '🛠 개발 모드 켜짐' : '개발 모드 꺼짐'); }
-  });
-  const RATES = [['perfect', '퍼펙트'], ['excellent', '엑설런트'], ['great', '그레이트'], ['nice', '나이스'], ['good', '굿'], ['clear', '클리어']];
-  const THEMES = [['victorian', '빅토리아']];
-  const panel = () => {
-    const inGame = screen === 'game' && S && !S.done;
-    modal(`<div class="devp"><h3>🛠 개발 도구</h3>
-      <h4>테마</h4><div class="row">${THEMES.map(([k, t]) => `<button class="btn ${DB.settings.table === k ? 'pri' : ''}" data-act="dev-theme" data-k="${k}">${t}</button>`).join('')}</div>
-      <h4>현재 판 즉시 클리어 ${inGame ? '' : '<span style="opacity:.6">(게임 중에만)</span>'}</h4><div class="row">${RATES.map(([k, t]) => `<button class="btn" data-act="dev-win" data-r="${k}" ${inGame ? '' : 'disabled'}>${t}</button>`).join('')}</div>
-      <div class="row" style="margin-top:6px"><button class="btn" data-act="dev-stuck" ${inGame ? '' : 'disabled'}>막힘 화면</button></div>
-      <small>즉시 클리어는 기록·업적에 남지 않음</small>
-      <h4>보상 (${cardsDB().steps} / ${REWARD_NEED.length} · 카드 ${cardsDB().got.length}장)</h4><div class="row"><button class="btn" data-act="dev-story" data-v="next">다음 보상</button><button class="btn" data-act="dev-story" data-v="all">전부 받기</button><button class="btn" data-act="dev-story" data-v="reset">처음으로</button></div>
-      <small>'다음 보상'은 필요한 만큼 업적을 채움 · '처음으로'는 업적·카드·테마 모두 비움</small>
-      <h4>플레이 기록 (${logAll().length}판 · 수순 ${logAll().filter(x => x.ev).length}판)</h4><div class="row"><button class="btn" data-act="dev-log" data-v="file">파일로 받기</button><button class="btn" data-act="dev-log" data-v="copy">복사</button><button class="btn" data-act="dev-log" data-v="clear">비우기</button></div>
-      <small>판마다 점수 원재료·수순을 모아 둠 (최근 ${LOG_MAX}판, 수순은 ${LOG_EV}판)</small>
-      <h4>업적 (${achGot(ACH)} / ${ACH.length})</h4><div class="row"><button class="btn" data-act="dev-ach" data-v="all">전부 달성</button><button class="btn" data-act="dev-ach" data-v="reset">초기화</button></div>
-      <div class="acts" style="margin-top:14px"><button class="btn" data-act="dev-off">개발 모드 끄기</button><button class="btn pri" data-act="close">닫기</button></div></div>`, 'sheet');
-  };
-  const fillF = () => { /* 남은 카드를 목표 칸에 쌓아 '다 깬 판'처럼 보이게 */
-    const p = S.st.p, fk = Object.keys(p).filter(isF); if (!fk.length) return; let i = 0;
-    for (const k of Object.keys(p)) if (!isF(k)) { for (const c of p[k].splice(0)) { c.up = true; p[fk[i++ % fk.length]].push(c); } }
-  };
-  const fakeAch = n => { for (const a of ACH) { if (achGot(ACH) >= n) break; if (!DB.ach[a[0]]) DB.ach[a[0]] = Date.now(); } persist(); };
-  Object.assign(ACT, {
-    'dev-panel': panel,
-    'dev-theme': el => { const k = el.dataset.k; DB.settings.front = DB.settings.back = DB.settings.table = k; persist(); applyTable(); if (screen === 'game') render(); if (screen === 'home') renderHome(); panel(); },
-    'dev-win': el => {
-      closeModal(); const snap = JSON.stringify(DB), r = el.dataset.r, keep = rating, keepU = unlock, keepL = logCommit;
-      fillF(); render(); rating = () => r; unlock = () => {}; logCommit = () => {};
-      try { finish(); } finally { rating = keep; unlock = keepU; logCommit = keepL; }
-      const back = JSON.parse(snap); back.settings = DB.settings; Object.keys(DB).forEach(k => delete DB[k]); Object.assign(DB, back); persist();
-    },
-    'dev-stuck': () => { closeModal(); lose(); },
-    'dev-story': el => {
-      const v = el.dataset.v;
-      const st = cardsDB().steps;
-      if (v === 'next' && st < REWARD_NEED.length) { fakeAch(REWARD_NEED[st]); rewardCheck(); }
-      if (v === 'all') { fakeAch(REWARD_NEED[REWARD_NEED.length - 1]); rewardCheck(); }
-      if (v === 'reset') { DB.ach = {}; resetRewards(); persist(); }
-      if (screen === 'home') renderHome(); if (screen === 'story') renderStory(); panel();
-    },
-    'dev-ach': el => { if (el.dataset.v === 'all') ACH.forEach(a => DB.ach[a[0]] = DB.ach[a[0]] || Date.now()); else DB.ach = {}; persist(); rewardCheck(); if (screen === 'home') renderHome(); panel(); },
-    'dev-log': el => {
-      const v = el.dataset.v, txt = JSON.stringify({ app: 'cadogan', exported: new Date().toISOString(), games: logAll() });
-      if (v === 'clear') { localStorage.removeItem(LOG_KEY); toast('플레이 기록을 비웠어요'); return panel(); }
-      if (v === 'file') { (async () => { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (!dl) return toast('여기서는 내려받기가 안 돼요 · 복사를 써 주세요'); try { await dl.save({ filename: 'cadogan-playlog-' + new Date().toISOString().slice(0, 10) + '.json', data: txt }); toast('파일을 저장했어요'); } catch (e) { toast('저장을 취소했어요'); } })(); return; }
-      const done = () => toast('복사했어요'), fall = () => { modal(`<div class="devp"><h3>플레이 기록</h3><textarea readonly style="width:100%;height:50vh;font:11px monospace">${txt.replace(/</g, '&lt;')}</textarea><small>길게 눌러 전체 선택 후 복사</small><div class="acts"><button class="btn pri" data-act="close">닫기</button></div></div>`, 'sheet'); const ta = document.querySelector('#modal textarea'); if (ta) { ta.focus(); ta.select(); } };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fall); else fall();
-    },
-    'dev-off': () => { DB.settings.dev = false; persist(); sync(); closeModal(); }
-  });
-})();
 
 
 </script>
