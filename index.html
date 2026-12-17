@@ -700,8 +700,25 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .srch{font-size:12px;letter-spacing:3px;color:#a07a3a}.srtext h2{font-size:24px;margin:4px 0 16px;color:#3a2a1a;word-break:keep-all}
 .srtext p{font-size:16.5px;line-height:1.9;margin:0 0 1.1em;word-break:keep-all}
 .srend{text-align:center;margin-top:28px}.srend .btn{background:#3a2a1a;color:#f4ecd8;border-color:#3a2a1a}
-.srff{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:3;display:none;align-items:center;gap:3px;padding:4px 9px;border-radius:99px;background:#3a2a1acc;color:#f4ecd8;font:700 12px/1 var(--tf)}
-.srff.on{display:flex;animation:ffblink 1s steps(1) infinite}@keyframes ffblink{50%{opacity:.25}}
+/* v2.36.3 빠르게 버튼(꾹 누르기 대신, PC·폰 공용): 누를 때마다 보통 → ×4 → ×8 → 보통 */
+.srx.srff{left:auto;right:12px;width:auto;min-width:40px;padding:0 11px;border-radius:20px;gap:3px;font:700 13px/1 var(--tf)}
+.srx.srff b:empty{display:none}
+/* v2.37.0 점수 오르내림 연출 */
+#gScore{display:inline-block;transform-origin:50% 70%;border-radius:4px}
+#gScore.scup{animation:scup .45s cubic-bezier(.3,1.6,.5,1)}#gScore.scdn{animation:scdn .45s ease-out}
+@keyframes scup{0%{transform:none}35%{transform:translateY(-5px) scale(1.15);text-shadow:0 0 1px #5fd38a,0 0 3px #5fd38a,0 0 8px #5fd38acc;color:#c9ffd9}100%{transform:none;text-shadow:none}}
+@keyframes scdn{0%{transform:none}25%{transform:translate(-2px,4px);text-shadow:0 0 1px #ff5a5a,0 0 3px #ff5a5a,0 0 8px #ff5a5acc;color:#ffd0d0}45%{transform:translate(2px,3px)}65%{transform:translate(-1px,1px)}100%{transform:none;text-shadow:none}}
+.sc{position:relative}.scfly{position:absolute;left:0;bottom:100%;font:700 11px/1 var(--tf);pointer-events:none;white-space:nowrap;animation:scfu .9s ease-out forwards}
+.scfly.scup{color:#6fe39a;text-shadow:0 1px 2px #000a}.scfly.scdn{color:#ff6b6b;text-shadow:0 1px 2px #000a;animation-name:scfd;bottom:auto;top:100%}
+@keyframes scfu{0%{opacity:0;transform:translateY(2px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes scfd{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+/* v2.37.0 퍼펙트 한계 10무브 이하: 무브 표시 반짝반짝 */
+.pmv.pwarn{animation:pwarn 1s ease-in-out infinite}
+@keyframes pwarn{0%,100%{text-shadow:0 0 0 transparent;filter:none}50%{text-shadow:0 0 4px #ffe9a8,0 0 10px #f2c94ccc;filter:brightness(1.35)}}
+.over{margin:14px 0 0;text-align:center;font-size:11px;opacity:.4;letter-spacing:.05em}
+#scr-storyread .srx.srff.f1,#scr-storyread .srx.srff.f2{background:#3a2a1a;color:#f4ecd8}
+#scr-storyread img,#scr-storyread{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .srx{display:flex;align-items:center;justify-content:center;padding:0;position:absolute;left:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;border:none;background:#f4ecd8cc;color:#3a2a1a;font-size:24px;line-height:1;cursor:pointer;z-index:3}
 
 /* v2.23.0 그림이 있는 이야기: 화면 전체 그림 + 아래로 어두워짐 + 크림색 글 (B안) */
@@ -1369,8 +1386,7 @@ html.wide .cdband::before,html.wide .cdband::after{display:none}
     <div id="srArt" class="srart"></div>
     <div id="srText" class="srtext"></div>
     <button class="srx" data-act="story-back" aria-label="뒤로"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-    <div id="srTip" class="srtip">꾹 누르면 빠르게 <svg viewBox="0 0 24 24" width="12" height="12"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg></div>
-    <div id="srFF" class="srff"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg><b>×4</b></div>
+    <button id="srFF" class="srx srff" type="button" data-act="story-ff" aria-label="빠르게"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg><b></b></button>
   </section>
 
   <section id="scr-ach" class="screen mscr">
@@ -2969,12 +2985,16 @@ const MISS_MAX = 3;
 const MASH_MS = 1500; let lastFailTap = 0, lastStockTap = 0, lastAnyTap = 0, prevAnyTap = 0;
 /* v2.28.0 헛손질 판정 완화: 연달아(2초 안) 빗나간 탭은 5번까지 봐줌 → 6번째에 헛손질 1번, 그 뒤 0.5초 동안 탭 자동 이동 잠금(끌기는 됨).
    목표 칸에 카드를 올린 직후 1.2초 안의 빗나간 탭은 판정 안 함. 성공한 수가 나오면 연속 횟수는 0부터 */
+/* v2.37.0 #157 연타: 이번 탭이 직전 탭과 0.5초 안 + 1초 안에 3탭 이상(덱 탭 포함). 덱 넘기고 카드 한 번(2탭)은 연타 아님 */
+const TAPS = [], MASH_GAP = 500, MASH_WIN = 1000, MASH_N = 3;
+function mashing() { const n = TAPS.length; if (n < MASH_N) return false; const t = TAPS[n - 1]; return t - TAPS[n - 2] <= MASH_GAP && t - TAPS[n - MASH_N] <= MASH_WIN; }
 const FAIL_FREE = 5, FAIL_GAP_MS = 2400, /* v2.33.0 #135: 2초 → 2.4초 */ AFTER_F_MS = 1200, TAP_LOCK_MS = 600; /* v2.31.6: 잠금 중 또 탭하면 그때부터 다시 0.6초(손을 떼고 쉬어야 풀림) */
 function failTap(pid, idx) {
   if (PZ.hold != null) { PZ.pend = ['fail', pid, idx]; return; } /* 터치는 손을 뗄 때 확정 (두 번째 손가락이 오면 취소) */
   if (!S || S.done) return;
   const now = performance.now(); lastFailTap = now;
   if (now - (S.lastFT || 0) < AFTER_F_MS) return;
+  if (mashing()) { S.failRun = 0; S.lastFail = now; S.tapLock = now + TAP_LOCK_MS; missTap(pid, idx); return; } /* v2.37.0 #157: 빠른 연타 중 빗나간 탭은 봐주기 없이 바로 헛손질 */
   S.failRun = now - (S.lastFail || 0) < FAIL_GAP_MS ? (S.failRun || 0) + 1 : 1; S.lastFail = now;
   if (S.failRun > FAIL_FREE) { S.failRun = 0; S.tapLock = now + TAP_LOCK_MS; missTap(pid, idx); }
 }
@@ -2988,10 +3008,27 @@ function dropOverOther(d) {
   }
   return false;
 }
+/* v2.37.0 점수 오르내림 연출: 오르면 살짝 커지며 위로 튀고 초록 윤곽, 내리면 아래로 툭 흔들리며 빨간 윤곽 + 바뀐 만큼 작은 숫자가 흘러감.
+   0.12초 안에 또 바뀌면(자동 완성 등) 새로 튀지 않고 바뀐 양만 합쳐 보여 줌. 새 판·이어하기로 숫자가 처음 깔릴 때는 연출 없음 */
+let scPrev = null, scGid = null, scT = 0, scAcc = 0;
+function scoreFx(v) {
+  const el = $('gScore'), key = S && (S.gid + '|' + S.seed);
+  if (scPrev == null || scGid !== key || screen !== 'game') { scPrev = v; scGid = key; return; }
+  const d = v - scPrev; scPrev = v; if (!d) return;
+  const now = performance.now(), cont = now - scT < 120 && Math.sign(scAcc) === Math.sign(d); scT = now;
+  scAcc = cont ? scAcc + d : d;
+  const cls = d > 0 ? 'scup' : 'scdn';
+  if (!cont) { el.classList.remove('scup', 'scdn'); void el.offsetWidth; }
+  el.classList.add(cls); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('scup', 'scdn'), 520);
+  let f = el.parentNode.querySelector('.scfly');
+  if (!cont || !f) { if (f) f.remove(); f = document.createElement('b'); f.className = 'scfly ' + cls; el.parentNode.appendChild(f); setTimeout(() => f.remove(), 900); }
+  f.textContent = (scAcc > 0 ? '+' : '−') + num(Math.abs(scAcc));
+}
 function missTap(pid, idx) {
   if (!S || S.done) return;
   const ce = pid && S.st.p[pid] && S.st.p[pid][idx] ? cardEls[S.st.p[pid][idx].id] : null;
   S.mc = (S.mc || 0) + 1; achMiss(); logEv('x');
+  const mp = Math.min(MISS_PTS, Math.max(0, liveScore())); S.flat = (S.flat || 0) + mp; S.missP = (S.missP || 0) + mp; /* v2.37.0: 헛손질 1번 −200점, 0점 아래로는 안 감 */
   /* 빠른 헛손질 5연속마다 정확도 −5% */
   /* v2.29.0: 헛손질 연타 차감(−5%, 최소 30점)은 점수에서 뺌. 헛손질 횟수는 등급에만 쓰임(그대로) */
   if (S.combo >= 2) {
@@ -3860,28 +3897,30 @@ function storyOpen(id) {
     if (!hi._ok) (hi.decode ? hi.decode() : new Promise(r => hi.addEventListener('load', r, { once: true }))).then(() => { hi._ok = 1; if (hi.isConnected) requestAnimationFrame(() => hi.classList.add('on')); }, () => {});
   } else art.innerHTML = storyArt(c, 1);
   $('scr-storyread').classList.add('full'); $('scr-storyread').classList.toggle('noimg', !STORY_IMG[id]); /* v2.23.1 모든 이야기 같은 양식, 그림 없는 장은 임시 그림을 위쪽에 */
-  const tip = $('srTip'); tip.classList.remove('on', 'off'); void tip.offsetWidth; tip.classList.add('on'); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.add('off'), 4500); /* #106 길게 누르면 빠르게: 열 때마다 4.5초 */
   const head = c.kind === 'c' ? `카도간 이야기 · CHAPTER ${c.n}` : `게임 이야기 · ${c.n} ${DEFS[c.g].kr}`;
   $('srText').innerHTML = `<div class="srpad"></div><div class="srch">${head}</div><h2>${c.t}</h2>${c.p.map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('')}<div class="srend">✦</div><div class="srpad2"></div>`;
-  show('storyread'); storyBgm(true); $('srFF').classList.remove('on');
+  show('storyread'); storyBgm(true);
   const box = $('srText'); box.scrollTop = Math.max(0, box.querySelector('.srpad').offsetHeight - box.clientHeight + box.querySelector('.srch').offsetHeight + 2); /* 장 번호만 바로 보이게 */
   const pg = $('scr-storyread');
   if (!pg.dataset.h) { pg.dataset.h = 1;
     $('scr-story').addEventListener('click', e => { if (e.target === $('scr-story') && $('scr-story').classList.contains('dim') && screen === 'storyread') show('story'); }); /* 가로: 어두운 곳을 누르면 닫기 */
-    const on = e => { if (e.target.closest('.srx,.srend') || !storyRun) return; clearTimeout(storyRun.lp); storyRun.lp = setTimeout(() => { if (!storyRun) return; storyRun.fast = true; vibrate(25); $('srFF').classList.add('on'); $('srTip').classList.add('off'); }, 1000); },
-      off = () => { if (!storyRun) return; clearTimeout(storyRun.lp); storyRun.fast = false; $('srFF').classList.remove('on'); };
-    pg.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => pg.addEventListener(e, off));
-    pg.addEventListener('wheel', e => e.preventDefault(), { passive: false }); pg.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); }
+    /* v2.36.3: 꾹 누르기 대신 빠르게 버튼(storyFF). PC: 스페이스 = 빠르게 버튼, 휠 = 직접 올리고 내리기 */
+    pg.addEventListener('contextmenu', e => e.preventDefault());
+    pg.addEventListener('wheel', e => { e.preventDefault(); $('srText').scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : 1); }, { passive: false }); pg.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    document.addEventListener('keydown', e => { if (screen !== 'storyread' || e.code !== 'Space') return; e.preventDefault(); storyFF(); }); }
   if (storyRun) cancelAnimationFrame(storyRun.raf);
-  storyRun = { last: performance.now(), acc: 0, fast: false };
+  storyRun = { last: performance.now(), acc: 0, sp: 0 }; storyFFUI();
   const step = t => {
     if (screen !== 'storyread') return;
     const dt = Math.min(64, t - storyRun.last); storyRun.last = t;
-    storyRun.acc += dt * 0.012 * (storyRun.fast ? 4 : 1); const d = Math.floor(storyRun.acc); if (d) { box.scrollTop += d; storyRun.acc -= d; }
+    storyRun.acc += dt * 0.012 * FF_SP[storyRun.sp]; const d = Math.floor(storyRun.acc); if (d) { box.scrollTop += d; storyRun.acc -= d; }
     storyRun.raf = requestAnimationFrame(step);
   };
   storyRun.raf = requestAnimationFrame(step);
 }
+const FF_SP = [1, 4, 8]; /* 보통 · 빠르게(예전 꾹 누르기 속도) · 더 빠르게 */
+function storyFFUI() { const b = $('srFF'); if (!b || !storyRun) return; b.classList.toggle('f1', storyRun.sp === 1); b.classList.toggle('f2', storyRun.sp === 2); b.querySelector('b').textContent = storyRun.sp ? '×' + FF_SP[storyRun.sp] : ''; b.setAttribute('aria-label', storyRun.sp ? '속도 ×' + FF_SP[storyRun.sp] : '빠르게'); }
+function storyFF() { if (!storyRun) return; storyRun.sp = (storyRun.sp + 1) % FF_SP.length; sfx('select'); if (storyRun.sp) vibrate(15); storyFFUI(); }
 function storyBgm(on) { /* STORY_BGM 이 준비되면 여기서 재생/정지 */ }
 
 /* 카드에 손가락이 닿는 순간 큰 그림을 미리 풀기 시작 */
@@ -4305,7 +4344,8 @@ function renderOptions() {
      <div class="trow"><span>진행 상황 지우기</span><button class="btn" data-act="reset-records" style="min-height:36px;padding:4px 14px">지우기</button></div>
      <div class="trow"><span>기록 지우기</span><button class="btn" data-act="reset-rec" style="min-height:36px;padding:4px 14px">지우기</button></div>
      <div class="trow"><span>업적 지우기</span><button class="btn" data-act="reset-ach" style="min-height:36px;padding:4px 14px">지우기</button></div>
-     <div class="trow"><span>전체 초기화</span><button class="btn neg" data-act="reset-all" style="min-height:36px;padding:4px 14px">초기화</button></div></div>`;
+     <div class="trow"><span>전체 초기화</span><button class="btn neg" data-act="reset-all" style="min-height:36px;padding:4px 14px">초기화</button></div></div>
+     <p class="over">${OL.ver}</p>`; /* v2.37.0 버전 표시 */
 }
 
 let achTab = 'common', achReturn = 'home';
@@ -4566,7 +4606,7 @@ function saveSession() {
   const k = skey();
   markBegun();
   if (!S.done && !begun()) { clearSave(k); persist(); return; }
-  if (!S.done && !S.stuck) { DB.saves[k] = { gid: S.gid, mode: S.mode, seed: S.seed, st: S.st, undo: S.undo, used: S.used, hints: S.hints, elapsed: S.elapsed, started: S.started, tm: S.tm, combo: S.combo, maxCombo: S.maxCombo, fever: S.fever, order: S.order, auto: S.auto, ac: S.ac, tapOn: S.tapOn, fn: S.fn || 0, mc: S.mc || 0, rw: S.rw || 0, rwn: S.rwn || 0, stockN: S.stockN || 0, counted: true, verified: !!S.verified, stuck: !!S.stuck, accP: accPen(), flat: S.flat || 0, cdp: { f0: S.f0, gp1: S.gp1, gp2: S.gp2, gp3: S.gp3, said: S.said || {} }, hand: S.hand, mash: S.mash || 0, dh: S.dh || 0, hstreak: S.hstreak || 0, lastHintMv: S.lastHintMv, log: S.log }; DB.last = k; }
+  if (!S.done && !S.stuck) { DB.saves[k] = { gid: S.gid, mode: S.mode, seed: S.seed, st: S.st, undo: S.undo, used: S.used, hints: S.hints, elapsed: S.elapsed, started: S.started, tm: S.tm, combo: S.combo, maxCombo: S.maxCombo, fever: S.fever, order: S.order, auto: S.auto, ac: S.ac, tapOn: S.tapOn, fn: S.fn || 0, mc: S.mc || 0, rw: S.rw || 0, rwn: S.rwn || 0, stockN: S.stockN || 0, counted: true, verified: !!S.verified, stuck: !!S.stuck, accP: accPen(), flat: S.flat || 0, missP: S.missP || 0, cdp: { f0: S.f0, gp1: S.gp1, gp2: S.gp2, gp3: S.gp3, said: S.said || {} }, hand: S.hand, mash: S.mash || 0, dh: S.dh || 0, hstreak: S.hstreak || 0, lastHintMv: S.lastHintMv, log: S.log }; DB.last = k; }
   else clearSave(k);
   persist();
 }
@@ -4857,7 +4897,7 @@ function deadEnd() {
    힌트를 쓰면 시간 보너스까지 같이 깎이므로 빨리 깨서 만회할 수 없다. */
 const ACC = { hint: .10, deck: 0, undo: .02, mash: .05, rewind: .10, min: .3 };
 const accPen = () => S.accP != null ? S.accP : 0; /* v2.32.0 힌트·v2.33.1 물리기·막힘 되돌리기는 배율이 아니라 정액으로 뺌(예전 판에 쌓인 배율 차감 S.accP만 남음) */
-const UNDO_PTS = 100, REWIND_PTS = 50; /* v2.33.1 #136 */
+const UNDO_PTS = 100, REWIND_PTS = 50, MISS_PTS = 200; /* v2.33.1 #136 · v2.37.0 헛손질 −200 */
 const undoPts = () => Math.min(UNDO_PTS, Math.max(0, liveScore()));
 const accMul = () => Math.max(ACC.min, 1 - accPen());
 function accHit(v) { const p = pctPts(v), f = floorOf(v); if (f > p) S.flat = (S.flat || 0) + (f - p); S.accP = accPen() + v; } /* 비율 차감이 최소 차감보다 작으면 모자란 만큼 점수에서 직접 뺌 */
@@ -4882,7 +4922,7 @@ const scoreRaw = () => S.st.score + (S.st.cb || 0);
 const liveScore = () => Math.round(scoreRaw() * accMul()) - (S.flat || 0);
 function statRows(sc, top = '') {
   const c = (l, v, neg) => `<div><span>${l}</span><b class="${neg ? 'neg' : ''}">${v}</b></div>`, m = accMul();
-  const why = [S.hints ? `힌트 ${S.hints}` : '', S.used ? `물림 ${S.used}` : '', S.rwn ? `되돌리기 ${S.rwn}` : '', S.mash ? `연타 ${S.mash}` : ''].filter(Boolean).join(' · ');
+  const why = [S.hints ? `힌트 ${S.hints}` : '', S.used ? `물림 ${S.used}` : '', S.rwn ? `되돌리기 ${S.rwn}` : '', S.mash ? `연타 ${S.mash}` : '', S.mc ? `헛손질 ${S.mc}` : ''].filter(Boolean).join(' · ');
   return `${top}<div class="rgrid">${c('시간', fmt(S.elapsed))}</div>${why ? `<p class="rwhy">${why}</p>` : ''}
     <div class="rtotal"><span style="color:var(--acc);font-weight:700">점수</span><b>${num(sc)}</b></div>`;
 }
@@ -5050,7 +5090,7 @@ function hsCompact(k, sc) {
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.36.2' };
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.37.0' };
 /* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
 if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
 const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
@@ -5629,12 +5669,12 @@ function render() {
 }
 function hud() {
   if (!S) return;
-  { const a = G().kr, b = num(liveScore()); if ($('gName').textContent !== a) $('gName').textContent = a; if ($('gScore').textContent !== String(b)) $('gScore').textContent = b; }
+  { const a = G().kr, b = num(liveScore()); if ($('gName').textContent !== a) $('gName').textContent = a; if ($('gScore').textContent !== String(b)) $('gScore').textContent = b; scoreFx(liveScore()); }
   const cbEl = $('gCombo'), on = S.combo >= 2 && !S.done;
   if (cbEl.textContent !== '×' + S.combo) cbEl.textContent = '×' + S.combo; cbEl.classList.toggle('on', on);
   { const t = fmt(S.elapsed); if ($('gTime').textContent !== t) $('gTime').textContent = t; }
   const alive = perfAlive();
-  { const h = alive ? `<span style="color:#e2c677">✦ 무브 ${effMoves()}/${perfMoves()}</span>` : '무브 ' + S.tm, g = $('gMoves'); if (g._h !== h) { g._h = h; g.innerHTML = h; } }
+  { const left = perfMoves() - effMoves(), h = alive ? `<span class="pmv${left <= 10 ? ' pwarn' : ''}" style="color:#e2c677">✦ 무브 ${effMoves()}/${perfMoves()}</span>` : '무브 ' + S.tm /* v2.37.0: 퍼펙트 한계까지 10무브 이하면 반짝반짝 */, g = $('gMoves'); if (g._h !== h) { g._h = h; g.innerHTML = h; } }
   lostCheck();
   $('undoBtn').disabled = S.done || S.used >= UNDO_MAX;
   $('hintBtn').disabled = S.done;
@@ -5740,6 +5780,7 @@ const touchOff = e => { if (!TOUCH.has(e.pointerId)) return; if (TOUCH.size >= 2
 document.addEventListener('pointerup', touchOff, true); document.addEventListener('pointercancel', touchOff, true);
 board.addEventListener('pointerdown', e => {
   ac(); prevAnyTap = lastAnyTap; lastAnyTap = performance.now(); /* 헛손질: 다른 탭 바로 뒤(0.7초)의 실패 탭도 */
+  TAPS.push(lastAnyTap); if (TAPS.length > 8) TAPS.shift(); /* v2.37.0 #157 연타 판정용(덱 탭 포함 모든 탭) */
   if (drag && drag.pointer !== e.pointerId && !drag.moved) endDrag({ pointerId: drag.pointer }, false); /* 다른 손가락의 탭이 아직 안 떨어졌으면 그 탭부터 처리 */
   if (!S || S.done || busy || drag) return;
   if (S.dealing) { skipSpread(); return; }
@@ -6499,6 +6540,7 @@ const ACT = {
   'story-flip': el => storyFlip(el),
   'story-open': el => storyOpen(el.dataset.id),
   'story-back': () => show('story'),
+  'story-ff': () => storyFF(),
   'go-ach': el => { if (screen === 'home') DB.badge.ach = 0; achReturn = screen === 'ach' ? achReturn : screen; achTab = (el && el.dataset.tab) || achTab; show('ach'); },
   'ach-back': () => show(achReturn || 'home'),
   'ach-tab': el => { achTab = el.dataset.tab; renderAch(); document.querySelector('#scr-ach .scroll').scrollTop = 0; },
