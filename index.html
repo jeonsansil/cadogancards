@@ -1835,7 +1835,7 @@ const DB = {
   records: {}, saves: {}, last: null, ach: {}, stats: { wins: 0, pstreak: 0 }, endings: {}, cards: null, hs: {}, hsName: 'AAAAA', badge: {}
 };
 delete DB.story; /* 옛 이야기 진행(7장 방식)은 버림 */
-try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const o = JSON.parse(raw); Object.assign(DB.settings, o.settings || {}); DB.records = o.records || {}; DB.saves = o.saves || {}; DB.last = o.last || null; if (o.save && o.save.gid) { const sk = o.save.gid + (o.save.gid === 'klondike' && o.save.mode === 'classic' ? '-classic' : ''); DB.saves[sk] = DB.saves[sk] || o.save; DB.last = DB.last || sk; } DB.ach = o.ach || {}; DB.stats = Object.assign(DB.stats, o.stats || {}); DB.endings = o.endings || {}; DB.cards = o.cards || null; DB.hs = o.hs || {}; DB.hsName = o.hsName || 'AAAAA'; DB.badge = o.badge || {}; DB.hsv = o.hsv; DB.hsFake = o.hsFake; } } catch (e) { }
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const o = JSON.parse(raw); Object.assign(DB.settings, o.settings || {}); DB.records = o.records || {}; DB.saves = o.saves || {}; DB.last = o.last || null; if (o.save && o.save.gid) { const sk = o.save.gid + (o.save.gid === 'klondike' && o.save.mode === 'classic' ? '-classic' : ''); DB.saves[sk] = DB.saves[sk] || o.save; DB.last = DB.last || sk; } DB.ach = o.ach || {}; DB.stats = Object.assign(DB.stats, o.stats || {}); DB.endings = o.endings || {}; DB.cards = o.cards || null; DB.hs = o.hs || {}; DB.hsName = o.hsName || 'AAAAA'; DB.badge = o.badge || {}; DB.hsv = o.hsv; DB.hsFake = o.hsFake; for (const f of ['olQ', 'olC', 'olMig', 'recentSeeds', 'thSeen', 'storyPend', 'themePend']) if (o[f] !== undefined) DB[f] = o[f]; /* v2.36.1: 저장은 되는데 불러오지 않던 칸들(온라인 대기 기록·받아 둔 순위표 등) */ } } catch (e) { }
 if (!DB.settings.modes || typeof DB.settings.modes !== 'object') DB.settings.modes = {};
 if (DB.settings.mode === 'classic' && !DB.settings.modes.klondike) DB.settings.modes.klondike = 'classic';
 /* v2.24.0 라 벨 루시 모던(메르시) 추가: 그전 기록·저장 판은 원전 규칙이었으므로 클래식으로 옮김 */
@@ -5050,14 +5050,14 @@ function hsCompact(k, sc) {
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.36.0' };
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.36.1' };
 /* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
 if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
 const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
 const olOn = () => DB.settings.online === true;
 async function olFetch(path, opt = {}) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-  try { const r = await fetch(OL.url + '/rest/v1/' + path, Object.assign({ signal: ctl.signal }, opt, { headers: Object.assign({ apikey: OL.key, 'Content-Type': 'application/json' }, opt.headers || {}) })); if (!r.ok) throw new Error('HTTP ' + r.status); return r.status === 204 || r.status === 201 ? null : r.json(); }
+  try { const r = await fetch(OL.url + '/rest/v1/' + path, Object.assign({ signal: ctl.signal }, opt, { headers: Object.assign({ apikey: OL.key, 'Content-Type': 'application/json' }, opt.headers || {}) })); if (!r.ok) { const er = new Error('HTTP ' + r.status); er.status = r.status; throw er; } return r.status === 204 || r.status === 201 ? null : r.json(); }
   finally { clearTimeout(to); }
 }
 const olRow = (k, e) => ({ game: k, name: (e.n || 'AAAAA').slice(0, 5), score: Math.round(e.s), grade: e.r || 'clear', time_s: Math.round(e.t || 0), hints: e.h || 0, undos: e.u || 0, seed: e.seed != null ? String(e.seed) : null, device: olDev(), ver: OL.ver });
@@ -5071,15 +5071,22 @@ function olSubmit(k, e) {
   if (!olOn() || !e || e.fake || e.ol) return Promise.resolve();
   e.ol = 1; persist(); const row = olRow(k, e);
   return olFlushNow().then(() => olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }))
-    .then(() => { e.ol = 2; persist(); }, () => { (DB.olQ = DB.olQ || []).push(Object.assign(row, { _d: e.d })); DB.olQ = DB.olQ.slice(-300); persist(); });
+    .then(() => { e.ol = 2; persist(); }, er => { if (olBad(er)) { e.ol = 3; persist(); return; } (DB.olQ = DB.olQ || []).push(Object.assign(row, { _d: e.d })); DB.olQ = DB.olQ.slice(-300); persist(); });
 }
+/* v2.36.1: 서버가 거절한 줄(규칙 위반 400 등)은 다시 보내도 계속 거절됨 → 버림. 429(너무 잦음)·연결 실패·서버 오류만 다시 시도 */
+const olBad = er => er && er.status >= 400 && er.status < 500 && er.status !== 408 && er.status !== 429;
 let olFlushing = null;
 function olFlushNow() {
   if (!olOn() || !(DB.olQ || []).length) return Promise.resolve();
   if (olFlushing) return olFlushing;
   const Q = DB.olQ; DB.olQ = []; persist();
   return olFlushing = olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(Q.map(olQRow)) })
-    .then(() => { Q.forEach(r => olMark(r.game, r._d)); persist(); }, err => { DB.olQ = Q.concat(DB.olQ || []).slice(-300); persist(); throw err; })
+    .then(() => { Q.forEach(r => olMark(r.game, r._d)); persist(); }, async err => {
+      if (!olBad(err)) { DB.olQ = Q.concat(DB.olQ || []).slice(-300); persist(); throw err; }
+      const keep = []; /* 한 줄 때문에 묶음 전체가 거절됨 → 한 줄씩 다시 */
+      for (const r of Q) { try { await olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(olQRow(r)) }); olMark(r.game, r._d); } catch (e2) { if (olBad(e2)) { const x = r._d && hsList(r.game).find(y => !y.fake && y.d === r._d); if (x) x.ol = 3; } else keep.push(r); } }
+      DB.olQ = keep.concat(DB.olQ || []).slice(-300); persist(); if (keep.length) throw err;
+    })
     .finally(() => { olFlushing = null; });
 }
 function olFlush() { olFlushNow().catch(() => { }); }
@@ -5087,7 +5094,7 @@ addEventListener('online', () => setTimeout(olFlush, 800));
 if (DB.olMig !== 36) { for (const k in DB.hs || {}) for (const e of DB.hs[k]) if (e.ol === 1) e.ol = 2; DB.olMig = 36; } /* v2.34 때 ol=1은 '올림 시도함' 뜻이었음 → 올라간 것으로 봄(대기분은 olQ가 따로 올림) */
 /* 온라인 순위 받기: 못 올린 기록 먼저 올림 → 등급·점수·시간 순 상위 100 + (100위 밖이면) 내 최고 기록. 받은 표는 기기에 보관 */
 async function olTop(k) {
-  await olFlushNow();
+  await olFlushNow().catch(() => { }); /* v2.36.1: 못 올린 기록이 있어도 순위표는 받음 */
   const sel = 'select=name,score,grade,time_s,hints,undos,created_at,device&order=grade_rank.asc,score.desc,time_s.asc';
   const L = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&${sel}&limit=100`);
   let mine = null; if (!L.some(x => x.device === olDev())) { const M = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&device=eq.${olDev()}&${sel}&limit=1`); mine = M && M[0] || null; }
@@ -5116,10 +5123,11 @@ function uniHTML(k, U, me, full, cls) {
   const loc = hsList(k), isM = uniMine(U.L, loc);
   return hsRowsHTML(U.L, me, full, (e, i, j) => (isM(e) ? 'mine' : '') + (i === me ? ' me' : '') + (cls ? cls(e, i, j) : ''))
     + (U.mine ? `<div class="hr gap"><i>⋯</i></div>${hsRow(U.mine, 100, 'mine').replace('<i>101</i>', '<i>100+</i>')}` : '')
-    + (U.ol ? `<p class="olst">${U.at ? '🌐 ' + hsDate(U.at) + ' ' + new Date(U.at).toTimeString().slice(0, 5) + ' 기준' : '🌐 아직 온라인 순위표를 받지 못했어요'}</p>` : '');
+    + (U.ol ? `<p class="olst">${olFail[k] ? `⚠ 온라인 연결 안 됨(${olFail[k]}) · ` : '🌐 '}${U.at ? hsDate(U.at) + ' ' + new Date(U.at).toTimeString().slice(0, 5) + ' 기준' : '아직 온라인 순위표를 받지 못했어요'}</p>` : '');
 }
 /* 화면에 보이는 동안 1분 지나면 새로 받아서 다시 그림 */
-function uniRefresh(k, cb) { if (!olOn()) return; const C = DB.olC && DB.olC[k]; if (C && Date.now() - C.at < 60e3) return; olTop(k).then(() => cb && cb(), () => { }); }
+const olFail = {};
+function uniRefresh(k, cb) { if (!olOn()) return; const C = DB.olC && DB.olC[k]; if (C && Date.now() - C.at < 60e3 && !olFail[k]) return; olTop(k).then(() => { const was = olFail[k]; delete olFail[k]; cb && cb(); }, er => { const was = olFail[k]; olFail[k] = er && er.status ? 'HTTP ' + er.status : (er && er.name === 'AbortError' ? '시간 초과' : '연결 안 됨'); if (!was) cb && cb(); }); }
 /* 처음 클리어 때 한 번 묻는 동의 창(#47) */
 function olAsk(p, then) {
   if (DB.settings.online !== undefined) return then();
@@ -5158,7 +5166,7 @@ function hsEntry(k, e) {
   const done = () => {
     document.removeEventListener('keydown', key, true);
     save(); persist(); sfx('select'); /* v2.33.1 #138: 배지는 개인 신기록일 때만(finish에서) */
-    const go = () => { const sub = olSubmit(k, e); hsBoard(k, e, true); sub.then(() => { if (!olOn()) return; olTop(k).then(() => { const p = $('hsP'); if (p && p.isConnected && !p.classList.contains('entry') && !p.classList.contains('compact')) { const hl = p.querySelector('.hl'), st = hl && hl.scrollTop; hsBoard(k, e, false); const h2 = $('hsP') && $('hsP').querySelector('.hl'); if (h2 && st != null) { h2.scrollTop = st; hsScrollTo(h2, uniIdx(uniList(k).L, e), 0); } } }, () => { }); }); }; /* v2.36.0: 바로 통합 순위표 → 올라가면 새 표로 다시 맞춤 */
+    const go = () => { const sub = olSubmit(k, e); hsBoard(k, e, true); sub.then(() => { if (!olOn()) return; olTop(k).then(() => { delete olFail[k]; const p = $('hsP'); if (p && p.isConnected && !p.classList.contains('entry') && !p.classList.contains('compact')) { const hl = p.querySelector('.hl'), st = hl && hl.scrollTop; hsBoard(k, e, false); const h2 = $('hsP') && $('hsP').querySelector('.hl'); if (h2 && st != null) { h2.scrollTop = st; hsScrollTo(h2, uniIdx(uniList(k).L, e), 0); } } }, () => { }); }); }; /* v2.36.0: 바로 통합 순위표 → 올라가면 새 표로 다시 맞춤 */
     go(); /* v2.35.0: 동의는 첫 실행 때만 받음 */
   };
   p.querySelector('.hok .btn').onclick = ev => { ev.stopPropagation(); done(); };
