@@ -728,6 +728,10 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .hipn{font-size:12px;opacity:.6;text-align:center;margin:10px 0 0}
 
 .abk{scroll-margin-top:8px}
+/* v2.39.0 순위표: 등급 기호 칸 없애고 점수 색으로 등급(퍼펙트 금·엑설런트 하늘·그레이트 보라·나이스 초록·굿 청록, 클리어·막힘은 기본색) */
+#hsP .hr.me b,.rlb .hr.me b{color:#2a1d05}
+#hsP .hl,.rlb .hl{overflow-x:hidden}
+#gz.celeon .zlab,#gz.celeon .fzone,#gz.celeon .motif,#gz.celeon .zdiv,#gz.celeon .zsub{visibility:hidden}
 .over{margin:14px 0 0;text-align:center;font-size:11px;opacity:.4;letter-spacing:.05em}
 #scr-storyread .srx.srff.f1,#scr-storyread .srx.srff.f2{background:#3a2a1a;color:#f4ecd8}
 #scr-storyread img,#scr-storyread{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1030,7 +1034,7 @@ html.pinching #board .card{transition:none!important}
 #vdemo button{font:700 12px/1 var(--tf);color:#fff;background:#ffffff22;border:1px solid #ffffff44;border-radius:8px;padding:6px 7px;white-space:nowrap}
 #board.notr .card{transition:none!important}
 /* v2.10 순위표: 순위 · 등급 · 이름 · 점수 · 시간·날짜 · 힌트/물림 */
-#hsP .hr,.rlb .hr{display:grid;grid-template-columns:22px 16px 18px 5.6ch 1fr 3.3em 3em 14px;gap:0 5px;align-items:center;font:500 14px ui-monospace,Menlo,Consolas,monospace;line-height:25px;padding:0 5px;border-radius:6px;white-space:nowrap}
+#hsP .hr,.rlb .hr{display:grid;grid-template-columns:22px 18px 5.6ch 1fr 3.3em 3em 14px;gap:0 5px;align-items:center;font:500 14px ui-monospace,Menlo,Consolas,monospace;line-height:25px;padding:0 5px;border-radius:6px;white-space:nowrap}
 #hsP .hr i,.rlb .hr i{font-style:normal;opacity:.55;text-align:right}
 #hsP .hr em,.rlb .hr em{font-style:normal;text-align:center;font-size:13px}
 #hsP .hr b,.rlb .hr b{font-weight:600;text-align:right}
@@ -3113,9 +3117,9 @@ function celeDown() { /* 한 단계 낮춤: 입자·카드 절반 */
   if (BNC && BNC.cards.length > CELE.cards) BNC.cards.length = CELE.cards;
 }
 function clearWin(keepHold) {
-  board.classList.remove('celegone', 'celefade');
+  board.classList.remove('celegone', 'celefade'); $('gz').classList.remove('celeon');
   celeT.forEach(clearTimeout); celeT = []; if (CELE_HOLD && !keepHold) celeHold(false);
-  if (BNC) { BNC.run = false; BNC.cards = []; BNC.g && BNC.g.clearRect(0, 0, BNC.c.width, BNC.c.height); }
+  if (BNC) { BNC.run = false; BNC.cards = []; BNC.rain = null; BNC.g && BNC.g.clearRect(0, 0, BNC.c.width, BNC.c.height); }
   $('wover').hidden = true; $('wover').innerHTML = ''; celeShow = null;
   const rb = $('resBtn'); if (rb) rb.classList.remove('on');
 }
@@ -3151,10 +3155,19 @@ async function cardFountain(lv, mandala) {
     const a = k / n * Math.PI * 2;
     return { img: imgs[k], x: o.x, y: o.y, sx: o.x, sy: o.y, a, rot: 0, vr: (R() - .5) * .3, vx: (R() - .5) * 9, vy: -(10 + R() * 9), t: mandala ? k * 14 : k * 45, life: 1, s: 1 };
   });
-  B.run = true; B.t0 = performance.now();
+  B.run = true; B.t0 = performance.now(); B.pool = imgs.filter(Boolean); B.cw = cw; B.ch = ch;
+  board.classList.add('celegone'); $('gz').classList.add('celeon'); /* v2.39.0: 카드가 날아오르는 순간 판(카드·빈 칸·목표 칸 안내 글씨)을 바로 비움 */
   const tick = (g, now) => {
     if (!B.run) return false;
     const el = now - B.t0; let alive = 0;
+    if (B.rain && B.pool.length) { /* v2.39.0: 처음 한 번 터진 뒤에는 화면 위 바깥 아무 자리에서 카드가 비처럼 내림 */
+      const live = B.cards.filter(c => c.rain && c.life > 0).length;
+      if (now >= B.rain.next && live < Math.min(12, CELE.cards)) {
+        B.rain.next = now + 240 + R() * 260;
+        const c = B.cards.find(x => x.life <= 0) || (B.cards.push({}), B.cards[B.cards.length - 1]);
+        Object.assign(c, { rain: 1, img: B.pool[Math.floor(R() * B.pool.length)], x: R() * (W - cw), y: -ch - 10 - R() * 60, vx: (R() - .5) * 1.4, vy: 2 + R() * 2.5, rot: (R() - .5) * .8, vr: (R() - .5) * .06, ph: R() * 6.3, t: 0, life: 1, burst: 1 });
+      }
+    }
     for (const c of B.cards) {
       if (c.life <= 0 || el < c.t) { if (c.life > 0) alive++; continue; }
       alive++;
@@ -3164,6 +3177,9 @@ async function cardFountain(lv, mandala) {
         const tx = cx + Math.cos(c.a + sp) * rad - cw / 2, ty = cy + Math.sin(c.a + sp) * rad - ch / 2;
         c.x = c.sx + (tx - c.sx) * e; c.y = c.sy + (ty - c.sy) * e; c.rot = (c.a + sp + Math.PI / 2) * e;
         if (el > 1800 && !c.burst) { c.burst = 1; const o = c.a + sp; c.vx = Math.cos(o) * (9 + R() * 6); c.vy = Math.sin(o) * (9 + R() * 6) - 4; c.vr = (R() - .5) * .5; }
+      } else if (c.rain) {
+        c.vy = Math.min(c.vy + .05, 6.5); c.ph += .045; c.x += c.vx + Math.sin(c.ph) * .7; c.y += c.vy; c.rot += c.vr + Math.sin(c.ph) * .004;
+        if (c.y > H + 20) c.life = 0;
       } else {
         c.vy += .45; c.x += c.vx; c.y += c.vy; c.rot += c.vr;
         if (c.vy > 0) c.life -= .012;
@@ -3174,9 +3190,9 @@ async function cardFountain(lv, mandala) {
       g.restore();
     }
     if (mandala && el > 1800 && !B.boom) { B.boom = 1; FXW.flash = 1.4; FXW.ring(cx, cy, '#ffe58a', rad * 1.6); shakeBoard(22); sfx('win', 3); }
-    if (alive && el < 9000) return true; B.run = false; return false;
+    if ((alive && el < 9000) || B.rain) return true; B.run = false; return false;
   };
-  B.boom = 0; FXW.pre = tick; FXW.go();
+  B.boom = 0; B.tick = tick; FXW.pre = tick; FXW.go();
 }
 /* 테마별 피날레 */
 /* 새 배경 프리셋은 빅토리아 피날레·빛을 같이 씀 */
@@ -3208,7 +3224,7 @@ function celebrate(rate, showResult) {
   { /* 첫 20프레임 평균이 24ms를 넘으면 절반으로, 그 뒤에도 20프레임마다 보고 더 낮춤(최대 3단계) */
     let n = 0, t0 = performance.now(); const mon = now => { if (!celeShow) return; if (++n >= 20) { const av = (now - t0) / n; if (av > 24 && (CELE.lv || 0) < 3) celeDown(); n = 0; t0 = now; } requestAnimationFrame(mon); }; requestAnimationFrame(now => { t0 = now; requestAnimationFrame(mon); }); }
   /* 날아가지 않는 나머지 카드는 판째로 한 덩어리 페이드 후 숨김(측정: 판 카드 층을 같이 그리는 게 연출 비용의 약 40%) */
-  board.classList.add('celefade'); celeT.push(setTimeout(() => board.classList.add('celegone'), 700));
+  board.classList.add('celefade'); celeT.push(setTimeout(() => { board.classList.add('celegone'); $('gz').classList.add('celeon'); }, 700)); /* 카드 분수가 뜨는 순간엔 바로 비움(cardFountain) — 이건 분수가 없을 때 대비 */
   const wo = $('wover'); wo.hidden = false;
   wo.className = 'r-' + rate;
   wo.innerHTML = `${cfg.rays && !OFF.rays ? '<div class="rays"></div>' : ''}${finaleHTML(rate)}`;
@@ -3233,14 +3249,14 @@ function celebrate(rate, showResult) {
     if (BNC) BNC.run = false; const bc = $('bnc'); if (bc) bc.classList.add('fade'); setTimeout(() => { if (bc) { bc.classList.remove('fade'); BNC && BNC.g.clearRect(0, 0, BNC.c.width, BNC.c.height); } }, 1100);
     const fx = $('fxw'); fx.classList.add('fade'); wo.classList.add('fade');
     setTimeout(() => { FXW.ps = []; FXW.rings = []; fx.classList.remove('fade'); wo.hidden = true; wo.innerHTML = ''; wo.classList.remove('fade'); }, 1100);
-    board.classList.remove('celegone', 'celefade'); showResult(); celeHold(false); celeShow = null;
+    board.classList.remove('celegone', 'celefade'); $('gz').classList.remove('celeon'); showResult(); celeHold(false); celeShow = null;
   };
   /* 결과 보기 버튼을 누를 때까지 엔딩 연출을 끊김 없이 반복 */
   const nfw = Math.max(3, Math.round(cfg.fw / 3)), gap = Math.round(1800 / nfw);
   const fwTick = () => { if (done || OFF.fw) return; firework(W * (.12 + R() * .76), H * (.12 + R() * .45), cfg.col); if (R() < .6) sfx('fw'); celeT.push(setTimeout(fwTick, gap * (.8 + R() * .4))); };
   const loop = k => {
     if (done) return;
-    if (k % 2 === 0 && !OFF.fountain) cardFountain(cfg.lv, false);
+    if (k === 1 && !OFF.fountain && BNC && BNC.tick) { BNC.rain = { next: 0 }; if (!BNC.run || FXW.pre !== BNC.tick) { BNC.run = true; FXW.pre = BNC.tick; } FXW.go(); } /* v2.39.0: 두 번째부터는 목표 칸에서 다시 터지지 않고 위에서 카드 비 */
     if (!OFF.conf) winShow(Math.round(Math.min(cfg.conf, CELE.conf) * .4));
     celeT.push(setTimeout(() => loop(k + 1), 1800));
   };
@@ -4447,7 +4463,7 @@ function renderRecords() {
     const seg = (v, on, act, attr, t) => `<button class="${on ? 'on' : ''}" data-act="${act}" ${attr}="${v}">${t}</button>`;
     $('recBody').className = 'wrap rboard';
     $('recBody').innerHTML = `
-      <div class="rlb"><div class="ht">${hsName(recSel)} · ${U.ol ? 'ONLINE' : 'RANKING'}</div>
+      <div class="rlb"><div class="ht">${hsName(recSel)}</div>
       <div class="rtabs">${MODE_G.has(g) ? `<div class="seg">${seg(g, !cl, 'rec-sel', 'data-k', '모던')}${seg(g + '-classic', cl, 'rec-sel', 'data-k', '클래식')}</div>` : '<div></div>'}<button class="ngt ${recFil === 'clean' ? 'on' : ''}" data-act="rec-fil" role="switch" aria-checked="${recFil === 'clean'}"><i>${recFil === 'clean' ? '✓' : ''}</i>No Guide</button></div>
       <div class="hl">${uniHTML(recSel, U, last, recAll)}</div></div>
       <div class="rchips">${REC_G.map(k => `<button class="${k === g ? 'on' : ''}${recNew(k) ? ' nb' : ''}" data-act="rec-sel" data-k="${k}${k === g && cl ? '-classic' : ''}">${DEFS[k].kr}</button>`).join('')}</div>
@@ -5079,7 +5095,7 @@ function hsIc(c) { const a = c && !HS_SUIT[c] && ACHM[c]; return a ? `<var class
 /* 모든 줄 같은 형식: 순위 · 등급 · 아이콘 · 이름 · 점수 · 시간 · 날짜 · 가이드(전구) */
 function hsRow(e, i, cls = '', d = 0) {
   const g = HS_G[e.r || 'clear'], guide = !e.fake && !hsClean(e);
-  return `<div class="hr ${cls}" data-i="${i}" style="--d:${d}"><i>${i + 1}</i><em class="g-${g[1]}">${g[0]}</em>${hsIc(e.ic)}<span>${e.n.replace(/ /g, '&nbsp;')}</span><b>${num(e.s)}</b><small>${e.t ? fmt(e.t) : '—'}</small><small>${hsDate(e.d)}</small><q title="${guide ? '가이드 있음' : ''}">${guide ? HS_BULB : ''}</q></div>`;
+  return `<div class="hr ${cls}" data-i="${i}" style="--d:${d}"><i>${i + 1}</i>${hsIc(e.ic)}<span>${e.n.replace(/ /g, '&nbsp;')}</span><b class="${g[1] === 'c' ? '' : 'g-' + g[1]}" title="${RATE[e.r] ? RATE[e.r].t : ''}">${num(e.s)}</b><small>${e.t ? fmt(e.t) : '—'}</small><small>${hsDate(e.d)}</small><q title="${guide ? '가이드 있음' : ''}">${guide ? HS_BULB : ''}</q></div>`;
 }
 /* 결과 창(아래)은 그대로 두고, 그 위 빈 공간에 순위표 창을 띄움 */
 function hsMount(html) {
@@ -5103,7 +5119,7 @@ const hsRowsHTML = (L, me, full, cls) => hsIdx(L.length, me, full).map((i, j) =>
 function hsBoard(k, e, anim, full) { /* v2.36.0: e = 이번 기록(없으면 null) — 통합 순위표에서 위치를 찾음 */
   const p = $('hsP'); if (!p) return;
   const U = uniList(k), me = uniIdx(U.L, e); p._brdK = k;
-  p.innerHTML = `<div class="ht">${hsName(k)} · ${U.ol ? 'ONLINE' : 'RANKING'}</div><div class="hl">${uniHTML(k, U, me, full, (x, i, j) => anim && j < 12 ? ' up' : '')}</div>`;
+  p.innerHTML = `<div class="ht">${hsName(k)}</div><div class="hl">${uniHTML(k, U, me, full, (x, i, j) => anim && j < 12 ? ' up' : '')}</div>`;
   const ab = p.querySelector('.hsall'); if (ab) ab.onclick = ev => { ev.stopPropagation(); sfx('select'); hsBoard(k, e, false, true); };
   p._place && p._place();
   hsScrollTo(p.querySelector('.hl'), me, anim ? 700 : 0);
@@ -5128,7 +5144,7 @@ function hsCompact(k, sc) {
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.38.0' };
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.39.0' };
 /* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
 if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
 const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
