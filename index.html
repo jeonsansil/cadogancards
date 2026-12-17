@@ -934,6 +934,7 @@ html.pinching #board .card{transition:none!important}
 @keyframes hsUp{from{transform:translateY(240px);opacity:0}to{transform:none;opacity:1}}
 #hsP .hr.gap,.rlb .hr.gap{line-height:14px;opacity:.5;justify-content:center}
 .rsrc{display:flex;justify-content:center;width:max-content;margin:0 auto 8px}
+.olst{margin:8px 0 2px;text-align:center;font-size:11px;opacity:.55} /* v2.36.0 통합 순위표: 온라인 표를 받은 시각 */
 #hsP .olq{font-size:14px;line-height:1.5;padding:6px 12px 2px;text-align:center;margin:0}#hsP .olq small{display:block;margin-top:8px;font-size:11.5px;opacity:.75;line-height:1.45}
 #hsP .hok{display:flex;gap:8px;justify-content:center}
 .hsall{display:block;margin:8px auto 2px;font:600 12px var(--tf);color:#d9b866;background:transparent;border:1px solid #d9b86688;border-radius:14px;padding:4px 14px;cursor:pointer}
@@ -4350,7 +4351,7 @@ function winRate(k, r) {
 }
 let recView = 'board', recSel = null, recFil = 'all';
 const REC_G = ['klondike', 'tworings', 'nation', 'sultan', 'lucie', 'flower', 'redblack', 'fourcorners', 'fortress'];
-let recAll = false, recSrc = 'dev'; /* v2.34.0 기록 화면: 내 기기 / 온라인 */ /* v2.33.1 #137 기록 화면 '전체 보기' */
+let recAll = false; /* v2.36.0 기록 화면: 내 기기·온라인 통합 */ /* v2.33.1 #137 기록 화면 '전체 보기' */
 /* v2.33.1 #138 새 개인기록 배지: DB.badge.recK[기록 키] — 칩을 열면 지움 */
 const recNew = g => { const b = (DB.badge && DB.badge.recK) || {}; return !!(b[g] || b[g + '-classic']); };
 function recSeen(k) { const b = DB.badge && DB.badge.recK; if (b && b[k]) { delete b[k]; persist(); } }
@@ -4362,18 +4363,18 @@ function renderRecords() {
     if (!HS_KEYS.includes(recSel)) recSel = DB.last && HS_KEYS.includes(DB.last) ? DB.last : 'klondike';
     recSeen(recSel);
     const g = recSel.replace('-classic', ''), cl = recSel.endsWith('-classic');
-    const L = hsList(recSel).filter(e => recFil === 'all' || (!e.fake && hsClean(e)));
-    let last = -1, lt = 0; L.forEach((e, i) => { if (!e.fake && (e.d || 0) > lt) { lt = e.d; last = i; } });
+    const U0 = uniList(recSel), loc = hsList(recSel), isM = uniMine(U0.L, loc);
+    const U = Object.assign({}, U0, { L: U0.L.filter(e => recFil === 'all' || (!e.fake && hsClean(e))) });
+    let last = -1, lt = 0; U.L.forEach((e, i) => { if (isM(e) && (e.d || 0) > lt) { lt = e.d; last = i; } });
     const seg = (v, on, act, attr, t) => `<button class="${on ? 'on' : ''}" data-act="${act}" ${attr}="${v}">${t}</button>`;
     $('recBody').className = 'wrap rboard';
     $('recBody').innerHTML = `
-      <div class="rsrc seg">${seg('dev', recSrc === 'dev', 'rec-src', 'data-v', '내 기기')}${seg('ol', recSrc === 'ol', 'rec-src', 'data-v', '🌐 온라인')}</div>
-      <div class="rlb"><div class="ht">${hsName(recSel)} · ${recSrc === 'ol' ? 'ONLINE' : 'RANKING'}</div>
+      <div class="rlb"><div class="ht">${hsName(recSel)} · ${U.ol ? 'ONLINE' : 'RANKING'}</div>
       <div class="rtabs">${MODE_G.has(g) ? `<div class="seg">${seg(g, !cl, 'rec-sel', 'data-k', '모던')}${seg(g + '-classic', cl, 'rec-sel', 'data-k', '클래식')}</div>` : '<div></div>'}<button class="ngt ${recFil === 'clean' ? 'on' : ''}" data-act="rec-fil" role="switch" aria-checked="${recFil === 'clean'}"><i>${recFil === 'clean' ? '✓' : ''}</i>No Guide</button></div>
-      <div class="hl">${recSrc === 'ol' ? olRowsHTML(olCache[recSel] && Date.now() - olCache[recSel].at < 60e3 ? olCache[recSel] : null) : L.length ? hsRowsHTML(L, last, recAll, (e, i) => (e.fake ? '' : 'mine') + (i === last ? ' me' : '')) : '<p class="rnone">아직 없어요</p>'}</div></div>
+      <div class="hl">${uniHTML(recSel, U, last, recAll)}</div></div>
       <div class="rchips">${REC_G.map(k => `<button class="${k === g ? 'on' : ''}${recNew(k) ? ' nb' : ''}" data-act="rec-sel" data-k="${k}${k === g && cl ? '-classic' : ''}">${DEFS[k].kr}</button>`).join('')}</div>
 `;
-    if (recSrc === 'ol') { const k = recSel; if (!(olCache[k] && Date.now() - olCache[k].at < 60e3)) olLoad(k, R => { if (recSrc !== 'ol' || recSel !== k || screen !== 'records') return; const hl = document.querySelector('#recBody .rlb .hl'); if (hl) { hl.innerHTML = olRowsHTML(R); hsScrollTo(hl, R.L ? R.L.findIndex(e => e.me) : -1, 0); } }); return; }
+    { const k = recSel; uniRefresh(k, () => { if (recSel === k && screen === 'records' && recView === 'board') renderRecords(); }); }
     requestAnimationFrame(() => hsScrollTo(document.querySelector('#recBody .rlb .hl'), last, 0));
     return;
   }
@@ -5021,13 +5022,11 @@ function hsIdx(n, me, full) {
   out.push('gap'); for (let i = me - 3; i <= Math.min(n - 1, me + 3); i++) out.push(i); return out;
 }
 const hsRowsHTML = (L, me, full, cls) => hsIdx(L.length, me, full).map((i, j) => i === 'gap' ? '<div class="hr gap"><i>⋯</i></div>' : hsRow(L[i], i, cls(L[i], i, j), Math.min(j, 11))).join('') + (L.length > 20 && !full ? '<button class="hsall" type="button" data-act="hs-all">전체 보기</button>' : '');
-function hsBoard(k, me, anim, full) {
+function hsBoard(k, e, anim, full) { /* v2.36.0: e = 이번 기록(없으면 null) — 통합 순위표에서 위치를 찾음 */
   const p = $('hsP'); if (!p) return;
-  const L = hsList(k);
-  p.innerHTML = `<div class="ht">${hsName(k)} · RANKING</div><div class="hl">${hsRowsHTML(L, me, full, (e, i, j) => (i === me ? 'me' : '') + (anim && j < 12 ? ' up' : ''))}</div>`;
-  const ab = p.querySelector('.hsall'); if (ab) ab.onclick = ev => { ev.stopPropagation(); sfx('select'); hsBoard(k, me, false, true); };
-  const ob = document.createElement('button'); ob.className = 'hsall olbtn'; ob.type = 'button'; ob.textContent = '🌐 온라인 순위'; p.appendChild(ob); /* v2.34.0 */
-  ob.onclick = ev => { ev.stopPropagation(); sfx('select'); const hl = p.querySelector('.hl'); p.querySelector('.ht').textContent = hsName(k) + ' · ONLINE'; ob.remove(); hl.innerHTML = olRowsHTML(null); olLoad(k, R => { if (!hl.isConnected) return; hl.innerHTML = olRowsHTML(R); hsScrollTo(hl, R.L ? R.L.findIndex(e => e.me) : -1, 300); }); };
+  const U = uniList(k), me = uniIdx(U.L, e);
+  p.innerHTML = `<div class="ht">${hsName(k)} · ${U.ol ? 'ONLINE' : 'RANKING'}</div><div class="hl">${uniHTML(k, U, me, full, (x, i, j) => anim && j < 12 ? ' up' : '')}</div>`;
+  const ab = p.querySelector('.hsall'); if (ab) ab.onclick = ev => { ev.stopPropagation(); sfx('select'); hsBoard(k, e, false, true); };
   p._place && p._place();
   hsScrollTo(p.querySelector('.hl'), me, anim ? 700 : 0);
 }
@@ -5041,17 +5040,17 @@ function hsScrollTo(box, me, delay) {
 }
 /* 막힘: 위 몇 줄 + 내 점수 (등록은 안 함) */
 function hsCompact(k, sc) {
-  const L = hsList(k), p = hsMount(''); if (!p) return;
+  const L = uniList(k).L, p = hsMount(''); if (!p) return;
   p.className = 'compact';
   p.innerHTML = `<div class="ht">${hsName(k)} · RANKING</div><div class="hl">${L.slice(0, 3).map((e, i) => hsRow(e, i)).join('')}<div class="hr gap"><i>⋮</i></div><div class="hr you"><i>—</i><em></em><span>YOU</span><b>${num(sc)}</b><small></small><small></small><q></q></div></div>`;
-  p.onclick = () => { p.className = ''; hsBoard(k, -1, false); p.onclick = null; };
+  p.onclick = () => { p.className = ''; hsBoard(k, null, false); p.onclick = null; };
   p._place && p._place();
 }
 /* 10위 안: 이름 릴 5칸 → OK → 순위표 (기록은 이미 저장돼 있고 이름만 덮어씀) */
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.35.2' };
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.36.0' };
 /* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
 if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
 const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
@@ -5062,33 +5061,65 @@ async function olFetch(path, opt = {}) {
   finally { clearTimeout(to); }
 }
 const olRow = (k, e) => ({ game: k, name: (e.n || 'AAAAA').slice(0, 5), score: Math.round(e.s), grade: e.r || 'clear', time_s: Math.round(e.t || 0), hints: e.h || 0, undos: e.u || 0, seed: e.seed != null ? String(e.seed) : null, device: olDev(), ver: OL.ver });
-/* 올리기(실패하면 기기에 모아 두었다가 다음 실행 때 다시) */
+/* v2.36.0 기록 통합(사용자 2026-12-17): 순위표를 '내 기기 / 온라인'으로 나누지 않음.
+   온라인 켜짐 → 마지막으로 받은 온라인 순위표(DB.olC, 기기에 보관) + 아직 못 올린 내 기록을 합쳐 보여 줌.
+   인터넷이 되면 못 올린 기록부터 올리고 순위표를 다시 받아 맞춤. 온라인 꺼짐 → 기기 안 기록만.
+   e.ol: 1 = 올리는 중/대기, 2 = 서버에 올라감 */
+const olQRow = r => { const o = Object.assign({}, r); delete o._d; return o; };
+function olMark(k, d) { const e = d && hsList(k).find(x => !x.fake && x.d === d); if (e) e.ol = 2; }
 function olSubmit(k, e) {
-  if (!olOn() || !e || e.fake || e.ol) return;
+  if (!olOn() || !e || e.fake || e.ol) return Promise.resolve();
   e.ol = 1; persist(); const row = olRow(k, e);
-  olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }).catch(() => { (DB.olQ = DB.olQ || []).push(row); DB.olQ = DB.olQ.slice(-30); persist(); });
+  return olFlushNow().then(() => olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }))
+    .then(() => { e.ol = 2; persist(); }, () => { (DB.olQ = DB.olQ || []).push(Object.assign(row, { _d: e.d })); DB.olQ = DB.olQ.slice(-300); persist(); });
 }
-function olFlush() { if (!olOn() || !(DB.olQ || []).length) return; const Q = DB.olQ; DB.olQ = []; persist();
-  olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(Q) }).catch(() => { DB.olQ = Q.concat(DB.olQ || []).slice(-30); persist(); }); }
-/* 온라인 순위 읽기: 등급 → 점수 → 시간, 상위 100 + 내 최고 기록 */
-const olCache = {};
+let olFlushing = null;
+function olFlushNow() {
+  if (!olOn() || !(DB.olQ || []).length) return Promise.resolve();
+  if (olFlushing) return olFlushing;
+  const Q = DB.olQ; DB.olQ = []; persist();
+  return olFlushing = olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(Q.map(olQRow)) })
+    .then(() => { Q.forEach(r => olMark(r.game, r._d)); persist(); }, err => { DB.olQ = Q.concat(DB.olQ || []).slice(-300); persist(); throw err; })
+    .finally(() => { olFlushing = null; });
+}
+function olFlush() { olFlushNow().catch(() => { }); }
+addEventListener('online', () => setTimeout(olFlush, 800));
+if (DB.olMig !== 36) { for (const k in DB.hs || {}) for (const e of DB.hs[k]) if (e.ol === 1) e.ol = 2; DB.olMig = 36; } /* v2.34 때 ol=1은 '올림 시도함' 뜻이었음 → 올라간 것으로 봄(대기분은 olQ가 따로 올림) */
+/* 온라인 순위 받기: 못 올린 기록 먼저 올림 → 등급·점수·시간 순 상위 100 + (100위 밖이면) 내 최고 기록. 받은 표는 기기에 보관 */
 async function olTop(k) {
+  await olFlushNow();
   const sel = 'select=name,score,grade,time_s,hints,undos,created_at,device&order=grade_rank.asc,score.desc,time_s.asc';
   const L = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&${sel}&limit=100`);
   let mine = null; if (!L.some(x => x.device === olDev())) { const M = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&device=eq.${olDev()}&${sel}&limit=1`); mine = M && M[0] || null; }
-  const all = L.map(olE).concat(hsList(k).filter(e => e.fake)).sort(hsCmp).slice(0, 100); /* 가짜 기록도 섞음 */
-  return (olCache[k] = { L: all, mine: mine && !all.some(e => e.me) ? olE(mine) : null, at: Date.now() });
+  const C = (DB.olC = DB.olC || {});
+  C[k] = { L: L.map(olE), mine: mine ? olE(mine) : null, at: Date.now() }; persist();
+  return C[k];
 }
-const olE = x => ({ n: x.name, s: x.score, r: x.grade, t: x.time_s, h: x.hints, u: x.undos, d: Date.parse(x.created_at), me: x.device === olDev() });
-/* 온라인 순위표 HTML(내 기기 순위표와 같은 모양) */
-function olRowsHTML(R) {
-  if (!R) return '<p class="rnone">불러오는 중…</p>';
-  if (R.err) return `<p class="rnone">${R.err}</p>`;
-  if (!R.L.length) return '<p class="rnone">아직 아무도 없어요. 첫 기록의 주인공이 되어 보세요!</p>';
-  let me = R.L.findIndex(e => e.me);
-  return R.L.map((e, i) => hsRow(e, i, (e.me ? 'mine' : '') + (i === me ? ' me' : ''), Math.min(i, 11))).join('') + (R.mine ? `<div class="hr gap"><i>⋯</i></div>${hsRow(R.mine, 100, 'mine me').replace('<i>101</i>', '<i>100+</i>')}` : '');
+const olE = x => { const o = { n: x.name, s: x.score, r: x.grade, t: x.time_s, d: Date.parse(x.created_at) }; if (x.hints) o.h = x.hints; if (x.undos) o.u = x.undos; if (x.device === olDev()) o.me = 1; return o; };
+/* 통합 순위표 한 벌: { L, mine, at(마지막으로 받은 때, 없으면 0), ol(온라인 표인지) } */
+function uniList(k) {
+  const loc = hsList(k);
+  if (!olOn()) return { L: loc, mine: null, at: 0, ol: false };
+  const C = DB.olC && DB.olC[k];
+  if (!C) return { L: loc, mine: null, at: 0, ol: true }; /* 아직 한 번도 못 받음 → 기기 기록으로 대신 */
+  const pend = loc.filter(e => !e.fake && e.ol && (e.ol === 1 || (e.d || 0) > C.at)); /* 받은 표에 아직 없는 내 기록 */
+  const L = C.L.concat(loc.filter(e => e.fake), pend).sort(hsCmp);
+  const mine = C.mine && !L.some(e => e.me || (!e.fake && loc.includes(e))) ? C.mine : null;
+  return { L, mine, at: C.at, ol: true };
 }
-function olLoad(k, cb) { olTop(k).then(cb, () => cb({ err: '온라인 순위표를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.' })); }
+/* 이번 기록의 자리: 기기 기록 그대로 있으면 그것, 이미 받은 표에 올라가 있으면 같은 점수·시간·등급의 내 줄 */
+const uniIdx = (L, e) => { if (!e) return -1; const i = L.indexOf(e); return i >= 0 ? i : L.findIndex(x => x.me && x.s === Math.round(e.s) && x.t === Math.round(e.t || 0) && x.r === (e.r || 'clear')); };
+const uniMine = (L, loc) => e => !e.fake && (e.me || loc.includes(e));
+/* 기록 화면·결과 창 공용: 순위표 줄 HTML */
+function uniHTML(k, U, me, full, cls) {
+  if (!U.L.length) return '<p class="rnone">아직 없어요</p>';
+  const loc = hsList(k), isM = uniMine(U.L, loc);
+  return hsRowsHTML(U.L, me, full, (e, i, j) => (isM(e) ? 'mine' : '') + (i === me ? ' me' : '') + (cls ? cls(e, i, j) : ''))
+    + (U.mine ? `<div class="hr gap"><i>⋯</i></div>${hsRow(U.mine, 100, 'mine').replace('<i>101</i>', '<i>100+</i>')}` : '')
+    + (U.ol ? `<p class="olst">${U.at ? '🌐 ' + hsDate(U.at) + ' ' + new Date(U.at).toTimeString().slice(0, 5) + ' 기준' : '🌐 아직 온라인 순위표를 받지 못했어요'}</p>` : '');
+}
+/* 화면에 보이는 동안 1분 지나면 새로 받아서 다시 그림 */
+function uniRefresh(k, cb) { if (!olOn()) return; const C = DB.olC && DB.olC[k]; if (C && Date.now() - C.at < 60e3) return; olTop(k).then(() => cb && cb(), () => { }); }
 /* 처음 클리어 때 한 번 묻는 동의 창(#47) */
 function olAsk(p, then) {
   if (DB.settings.online !== undefined) return then();
@@ -5127,12 +5158,12 @@ function hsEntry(k, e) {
   const done = () => {
     document.removeEventListener('keydown', key, true);
     save(); persist(); sfx('select'); /* v2.33.1 #138: 배지는 개인 신기록일 때만(finish에서) */
-    const go = () => { olSubmit(k, e); hsBoard(k, hsList(k).indexOf(e), true); };
+    const go = () => { const sub = olSubmit(k, e); hsBoard(k, e, true); sub.then(() => { if (!olOn()) return; olTop(k).then(() => { const p = $('hsP'); if (p && p.isConnected && !p.classList.contains('entry') && !p.classList.contains('compact')) { const hl = p.querySelector('.hl'), st = hl && hl.scrollTop; hsBoard(k, e, false); const h2 = $('hsP') && $('hsP').querySelector('.hl'); if (h2 && st != null) { h2.scrollTop = st; hsScrollTo(h2, uniIdx(uniList(k).L, e), 0); } } }, () => { }); }); }; /* v2.36.0: 바로 통합 순위표 → 올라가면 새 표로 다시 맞춤 */
     go(); /* v2.35.0: 동의는 첫 실행 때만 받음 */
   };
   p.querySelector('.hok .btn').onclick = ev => { ev.stopPropagation(); done(); };
 }
-const hsPos = (k, e) => { const L = hsList(k), i = L.indexOf(e); return i >= 0 ? i : L.filter(x => hsCmp(x, e) <= 0).length; };
+const hsPos = (k, e) => { const L = uniList(k).L, i = uniIdx(L, e); return i >= 0 ? i : L.filter(x => hsCmp(x, e) <= 0).length; }; /* v2.36.0 통합 순위표 기준 */
 function hsAfterWin(k, e) { const r = hsPos(k, e); if (r >= 0 && r < 10) sfx('ach'); hsEntry(k, e); } /* v2.32.1: 순위와 상관없이(막힌 판 포함) 항상 이름 입력 → OK 뒤 순위표 */
 const perfMoves = () => G().pm || 999;
 const effMoves = () => S.tm - (S.ac || 0);
@@ -6475,7 +6506,6 @@ const ACT = {
   'go-records': () => { DB.badge.rec = 0; persist(); recView = 'board'; recAll = false; if (DB.badge.recK) { const ks = Object.keys(DB.badge.recK); if (ks.length && !DB.badge.recK[recSel]) recSel = ks[0]; } show('records'); }, /* 새 기록이 있으면 그 게임 칩을 열어서 보여 줌 */
   'rec-sel': el => { recSel = el.dataset.k; recAll = false; sfx('select'); renderRecords(); },
   'hs-all': () => { recAll = true; sfx('select'); renderRecords(); },
-  'rec-src': el => { recSrc = el.dataset.v; recAll = false; sfx('select'); renderRecords(); },
   'rec-fil': () => { recFil = recFil === 'clean' ? 'all' : 'clean'; sfx('select'); renderRecords(); },
   'rec-detail': () => { recView = 'detail'; renderRecords(); $('recBody').closest('.scroll').scrollTop = 0; },
   'rec-board': () => { recView = 'board'; renderRecords(); },
@@ -6607,7 +6637,7 @@ if (DB.stats.gpMig !== 3) { DB.stats.gpMig = 3; DB.stats.gp = null; DB.stats.gOp
     const d = gpDay(e.end || e.start || 0); dn[d] = (dn[d] || 0) + 1; if (dn[d] > GP_DAY_MAX) return; const k = recKey(e.gid, e.mode); g.n++; g.per[k] = (g.per[k] || 0) + 1; if (e.result === 'clear') g.clr[k] = (g.clr[k] || 0) + 1; });
   const today = gpDay(Date.now()); g.day = today; g.dn = Math.min(GP_DAY_MAX, dn[today] || 0); gpCheck(true); DB.stats.gPend = []; persist(); }
 if (!DB.settings.mig2315) { DB.settings.mig2315 = 1; DB.stats.gKeep = Object.keys(G_OPEN).filter(k => (DB.records[k] && (DB.records[k].wins || DB.records[k].plays || DB.records[k].games)) || DB.saves[k]); persist(); } /* v2.31.5: 잠금 전부터 하던 게임은 열어 둠 */
-setTimeout(() => { try { olFlush(); } catch (e) { } }, 4000); /* v2.34.0: 못 올린 온라인 기록 다시 보내기 */
+setTimeout(() => { try { olFlush(); } catch (e) { } }, 4000); /* v2.34.0: 못 올린 온라인 기록 다시 보내기 (v2.36.0: 인터넷이 다시 연결될 때도) */
 if (!DB.thSeen) DB.thSeen = thOpenAll();
 ['front', 'back', 'table'].forEach(k => { if (!themeOpen(DB.settings[k]) || !THEME_SETS[k].some(x => x[0] === DB.settings[k])) DB.settings[k] = 'victorian'; });
 rotCheck(); fixTextZoom(); extendThemes(); installDefs(); applyTable(); show('home');
