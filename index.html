@@ -35,7 +35,7 @@ html.wide #scr-select .lrow{cursor:pointer}
 #scr-game #gz .cdband::before{bottom:32px}
 html body #ach{top:64px;height:24px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 html body #ach .ai{font-size:15px}html body #ach span{font-size:12px}html body #ach b{font-size:10px}html body #ach .ico{width:17px;height:17px}
-#scr-game .ghud{position:absolute;left:0;right:0;top:96px;height:14px;padding:0 14px!important;align-items:center!important;z-index:6;pointer-events:none}
+#scr-game .ghud{position:absolute;left:0;right:0;top:95px;height:16px;padding:0 14px!important;align-items:center!important;z-index:6;pointer-events:none}
 html.wide #gz .cdband{height:0!important}
 html.wide #scr-game .ghud{position:static;height:auto;padding:0 14px 2px!important;align-items:flex-end!important}
 /* 첫 진입 안내 */
@@ -715,6 +715,19 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* v2.37.0 퍼펙트 한계 10무브 이하: 무브 표시 반짝반짝 */
 .pmv.pwarn{animation:pwarn 1s ease-in-out infinite}
 @keyframes pwarn{0%,100%{text-shadow:0 0 0 transparent;filter:none}50%{text-shadow:0 0 4px #ffe9a8,0 0 10px #f2c94ccc;filter:brightness(1.35)}}
+.hic{font-style:normal;display:flex;align-items:center;justify-content:center;width:18px;height:18px;line-height:1}
+.hic .ico.med{width:18px;height:18px}.hic.su{font:15px/1 'Segoe UI Symbol','Apple Symbols',serif;opacity:.75}.hic.su-H,.hic.su-D{color:#e2554a}
+.hr.me .hic.su-S,.hr.me .hic.su-C{color:#2a1d05}
+#hsP .hnm{display:flex;align-items:center;justify-content:center;gap:8px}
+.hicb{width:40px;height:40px;border-radius:10px;border:1.5px solid #d9b86699;background:#0004;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.hicb .hic{width:30px;height:30px}.hicb .hic .ico.med{width:30px;height:30px}.hicb .hic.su{font-size:24px;opacity:1}
+.hipk{position:absolute;inset:0;z-index:5;background:#1a1009f2;border-radius:inherit;padding:10px;overflow:auto;display:flex;flex-direction:column}
+.hipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px}
+.hip{height:40px;border-radius:8px;border:1px solid #d9b86644;background:#0003;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.hip.on{border-color:#d9b866;background:#d9b86633}.hip .hic{width:28px;height:28px}.hip .hic .ico.med{width:28px;height:28px}.hip .hic.su{font-size:22px;opacity:1}
+.hipn{font-size:12px;opacity:.6;text-align:center;margin:10px 0 0}
+
+.abk{scroll-margin-top:8px}
 .over{margin:14px 0 0;text-align:center;font-size:11px;opacity:.4;letter-spacing:.05em}
 #scr-storyread .srx.srff.f1,#scr-storyread .srx.srff.f2{background:#3a2a1a;color:#f4ecd8}
 #scr-storyread img,#scr-storyread{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1017,7 +1030,7 @@ html.pinching #board .card{transition:none!important}
 #vdemo button{font:700 12px/1 var(--tf);color:#fff;background:#ffffff22;border:1px solid #ffffff44;border-radius:8px;padding:6px 7px;white-space:nowrap}
 #board.notr .card{transition:none!important}
 /* v2.10 순위표: 순위 · 등급 · 이름 · 점수 · 시간·날짜 · 힌트/물림 */
-#hsP .hr,.rlb .hr{display:grid;grid-template-columns:22px 16px 5.6ch 1fr 3.3em 3em 14px;gap:0 5px;align-items:center;font:500 14px ui-monospace,Menlo,Consolas,monospace;line-height:25px;padding:0 5px;border-radius:6px;white-space:nowrap}
+#hsP .hr,.rlb .hr{display:grid;grid-template-columns:22px 16px 18px 5.6ch 1fr 3.3em 3em 14px;gap:0 5px;align-items:center;font:500 14px ui-monospace,Menlo,Consolas,monospace;line-height:25px;padding:0 5px;border-radius:6px;white-space:nowrap}
 #hsP .hr i,.rlb .hr i{font-style:normal;opacity:.55;text-align:right}
 #hsP .hr em,.rlb .hr em{font-style:normal;text-align:center;font-size:13px}
 #hsP .hr b,.rlb .hr b{font-weight:600;text-align:right}
@@ -1212,11 +1225,11 @@ html #ach b{display:inline;font-size:11px}html #ach span{font-size:13px;overflow
 /* v2.13.2: 말풍선 글자는 2줄에 맞게 자동으로 줄어듦 · 게임 이름(왼쪽)·점수(오른쪽)는 버튼 줄 위에 작게 */
 #cad p{max-height:none;line-height:1.3}
 #scr-game .ghud{display:flex!important;padding:0 14px 2px;min-height:0;align-items:flex-end}
-#scr-game .ghud .gname{font-size:11.5px;font-weight:600;opacity:.75;letter-spacing:.02em}
+#scr-game .ghud .gname{font-size:13px;font-weight:600;opacity:.75;letter-spacing:.02em}
 #scr-game .ghud .gname .back{display:none}
-#scr-game .ghud .st{font-size:11.5px;gap:10px;font-weight:600;opacity:.85}
+#scr-game .ghud .st{font-size:13px;gap:10px;font-weight:600;opacity:.85}
 #scr-game .ghud .st span{flex-direction:row;align-items:baseline;gap:4px}
-#scr-game .ghud .st small{font-size:10.5px}
+#scr-game .ghud .st small{font-size:11.5px} /* v2.38.0: 게임 이름·점수·시간·무브 줄 약간 크게(사용자) — 11.5/10.5 → 13/11.5 */
 #scr-game .ghud .st .cb{display:none!important}
 html.wide #scr-game .ghud .st{display:none}
 
@@ -1392,7 +1405,7 @@ html.wide .cdband::before,html.wide .cdband::after{display:none}
   <section id="scr-ach" class="screen mscr">
     <div class="otop wrap"><h2 class="title">업적</h2></div>
     <div class="scroll obody"><div class="wrap" id="achBody" style="padding-bottom:16px"></div></div>
-    <div class="ofoot"><div class="sbar"><button class="btn sback" data-act="ach-back" aria-label="뒤로"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><button class="btn" data-act="ach-tab" data-tab="common">공통</button><button class="btn" data-act="ach-tab" data-tab="game">게임별</button><button class="btn" data-act="ach-tab" data-tab="shape">모양</button><button class="btn" data-act="ach-tab" data-tab="fail">실패</button></div></div>
+    <div class="ofoot"><div class="sbar"><button class="btn sback" data-act="ach-back" aria-label="뒤로"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><button class="btn" data-act="ach-tab" data-tab="common">공통</button><button class="btn" data-act="ach-tab" data-tab="game">게임별</button><button class="btn" data-act="ach-tab" data-tab="shape">모양</button><button class="btn" data-act="ach-tab" data-tab="fail">실패</button><button class="btn" data-act="ach-tab" data-tab="rank">랭킹</button></div></div>
   </section>
 
   <section id="scr-records" class="screen mscr">
@@ -3035,6 +3048,7 @@ function missTap(pid, idx) {
     const cb0 = S.combo; breakCombo(); cardPop(pid, '헛손질', 'miss', ce);
     if (cb0 >= 3) say(cb0 >= 10 ? LR('C51', 'C54') : LR('C43', 'C50'), { pr: 1 });
   } else { S.miss = 0; cardPop(pid, '헛손질', 'miss', ce); }
+  hud(); /* v2.37.1: 감점이 화면 점수에 바로 보이게(예전엔 다음 동작 때 늦게 반영돼 다음 득점과 섞여 안 깎인 것처럼 보였음) */
   lostCheck();
 }
 function tabHint() {
@@ -3272,7 +3286,7 @@ function winShow(N = 140) {
 /* 업적: [id, 아이콘, 이름, 조건, 등급 b/s/g, 분류, 게임, 숨김] */
 const ACH_GAMES = ['klondike', 'tworings', 'nation', 'lucie', 'flower', 'sultan', 'fourcorners', 'redblack', 'fortress'];
 const ACH_GM = { klondike: ['⛏️', '첫 채굴'], tworings: ['💍', '두 개의 반지'], nation: ['🏛️', '천하 통일'], lucie: ['🏡', '숲속의 집'], flower: ['💐', '꽃다발 완성'], sultan: ['🕌', '술탄 알현'], fourcorners: ['🧭', '네 귀퉁이'], redblack: ['🎖️', '의용군의 승리'], fortress: ['🏰', '요새 함락'] };
-const ACH_CAT = { total: '누적', score: '기록 · 콤보', habit: '생활', hidden: '숨은 업적', shape: '카드 모양', fail: '실패와 위로', theme: '엔딩 도감' };
+const ACH_CAT = { total: '누적', score: '기록 · 콤보', habit: '생활', hidden: '숨은 업적', shape: '카드 모양', fail: '실패와 위로', theme: '엔딩 도감', rank: '랭킹' };
 const ACH = [
   ['first', '🏆', '첫 클리어', '아무 게임이나 클리어', 'b', 'total'],
   ['win10', '🏅', '10승', '총 10번 클리어', 'b', 'total'],
@@ -3374,7 +3388,16 @@ const ACH = [
   ['sh_alt13', '🏁', '완벽한 체커', '빨강·검정 번갈아 13장을 연달아 목표 칸에', 'g', 'shape'],
   ['f_stuck100', '🌳', '칠전팔기', '막힘 100번', 'g', 'fail'],
   ['f_run5', '⛈️', '5연뻑', '5판 연속 막힘', 's', 'fail'],
-  ['f_miss500', '🖐️', '터치 폭주', '헛손질 모두 500번', 'g', 'fail']
+  ['f_miss500', '🖐️', '터치 폭주', '헛손질 모두 500번', 'g', 'fail'],
+  /* v2.38.0 랭킹 업적(#163): 온라인에 기록이 올라간 직후 받은 순위표 기준(막힘 기록 제외). 한 번 따면 순위가 밀려도 유지 */
+  ['rk_first', '📥', '첫 발자국', '온라인에 첫 기록 올리기', 'b', 'rank'],
+  ['rk_100', '🏅', '백인대', '어느 게임이든 온라인 100위 안', 'b', 'rank'],
+  ['rk_10', '🥈', '열 손가락', '어느 게임이든 온라인 10위 안', 's', 'rank'],
+  ['rk_1', '👑', '기록부의 꼭대기', '어느 게임이든 온라인 1위', 'g', 'rank'],
+  ['rk_3g', '🗂️', '세 갈래 길', '서로 다른 3게임에서 온라인 10위 안', 's', 'rank'],
+  ['rk_9g', '🏆', '아홉 왕관', '9게임 모두 온라인 10위 안', 'g', 'rank'],
+  ['rk_cl1', '💎', '원전의 왕좌', '클래식 순위표에서 온라인 1위', 'g', 'rank'],
+  ['rk_rec10', '🃏', '단골 기록자', '한 게임에 온라인 기록 10개', 'b', 'rank']
 ];
 ACH_GAMES.forEach(g => {
   const kr = DEFS[g].kr, t = Math.round(DEFS[g].time / 3);
@@ -4364,21 +4387,36 @@ function achTile(a) {
   return `<div class="ac gr-${a[4]} ${on ? '' : 'off'}"><i>${hid ? ico('❔', 'b') : achIco(a)}</i><b>${hid ? '숨은 업적' : a[2]}</b><span>${hid ? '' : a[3]}</span>${dt ? `<em class="adt">${dt}</em>` : ''}</div>`;
 }
 const achSec = (title, L) => `<h4 class="ash">${title}<small>${achGot(L)}/${L.length}</small></h4><div class="achs">${L.map(achTile).join('')}</div>`;
+function achTabUI() { document.querySelectorAll('#scr-ach [data-act=ach-tab]').forEach(b => b.classList.toggle('pri', b.dataset.tab === achTab)); }
+function achJump(tab, smooth) {
+  const sc = document.querySelector('#scr-ach .scroll'), sec = $('abk-' + tab); if (!sc || !sec) return;
+  achTab = tab; achTabUI(); sc._jump = performance.now() + (smooth ? 1200 : 0);
+  const top = tab === 'common' ? 0 : sec.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 8; /* 공통은 맨 위(전체 진행 막대까지) */
+  if (smooth) sc.scrollTo({ top, behavior: 'smooth' }); else sc.scrollTop = top;
+}
+/* 스크롤하면 지금 보고 있는 구역의 책갈피 버튼이 켜짐 */
+function achSpy() {
+  const sc = document.querySelector('#scr-ach .scroll'); if (!sc || (sc._jump && performance.now() < sc._jump)) return;
+  const base = sc.getBoundingClientRect().top + sc.clientHeight * .3; let cur = 'common';
+  for (const t of ['common', 'game', 'shape', 'fail', 'rank']) { const el = $('abk-' + t); if (el && el.getBoundingClientRect().top <= base) cur = t; }
+  if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = 'rank';
+  if (cur !== achTab) { achTab = cur; achTabUI(); }
+}
 function renderAch() {
   const tot = achGot(ACH), pc = Math.round(tot / ACH.length * 100);
   const gc = k => { const L = ACH.filter(a => a[4] === k); return `<span class="gd" style="--c:${GRADE[k][1]}">${GRADE[k][0]} ${achGot(L)}/${L.length}</span>`; };
-  const tabs = [['common', '공통'], ['game', '게임별'], ['shape', '모양'], ['fail', '실패']]; /* 엔딩 도감은 테마 개편 때 다시 */
   if (achTab === 'theme') achTab = 'common';
-  let body = '';
-  if (achTab === 'common') body = ['total', 'score', 'habit', 'hidden'].map(c => achSec(ACH_CAT[c], ACH.filter(a => a[5] === c))).join('');
-  else if (achTab === 'game') body = ACH_GAMES.map(g => { const L = achOf(g); return `<div class="rcard agame"><h3>${ACH_GM[g][0]} ${DEFS[g].kr}<span>${achGot(L)}/${L.length}</span></h3><div class="achs">${L.map(achTile).join('')}</div></div>`; }).join('');
-  else if (achTab === 'theme') {
+  /* v2.38.0: 모든 업적을 한 페이지에, 아래 버튼은 그 구역으로 이동하는 책갈피(사용자 2026-12-17) */
+  let body = `<div class="abk" id="abk-common">${['total', 'score', 'habit', 'hidden'].map(c => achSec(ACH_CAT[c], ACH.filter(a => a[5] === c))).join('')}</div>`
+    + `<div class="abk" id="abk-game"><h4 class="ash">게임별<small>${achGot(ACH.filter(a => a[6]))}/${ACH.filter(a => a[6]).length}</small></h4>${ACH_GAMES.map(g => { const L = achOf(g); return `<div class="rcard agame"><h3>${ACH_GM[g][0]} ${DEFS[g].kr}<span>${achGot(L)}/${L.length}</span></h3><div class="achs">${L.map(achTile).join('')}</div></div>`; }).join('')}</div>`
+    + ['shape', 'fail', 'rank'].map(c => `<div class="abk" id="abk-${c}">${achSec(ACH_CAT[c], ACH.filter(a => a[5] === c))}</div>`).join('');
+  if (false) {
     const E = DB.endings || {}, cell = sc => sc ? (sc === 6 ? '<b class="ep">👑</b>' : `<b>★${sc - 1}</b>`) : '<span>·</span>';
     const seen = ACH_GAMES.reduce((n, g) => n + THEME_ORDER.filter(k => E[g] && E[g][k]).length, 0);
     body = `<h4 class="ash">엔딩 도감<small>${seen}/36</small></h4><div class="edex"><div class="er eh"><span></span>${THEME_ORDER.map(k => `<span>${THEME_LABEL[k]}</span>`).join('')}</div>${ACH_GAMES.map(g => `<div class="er"><span>${ACH_GM[g][0]} ${DEFS[g].kr}</span>${THEME_ORDER.map(k => `<span class="ec">${cell(E[g] && E[g][k])}</span>`).join('')}</div>`).join('')}</div>
       <p class="enote">★ 등급 · 👑 퍼펙트</p>` + achSec('도감 업적', ACH.filter(a => a[5] === 'theme'));
-  } else body = achSec(ACH_CAT[achTab], ACH.filter(a => a[5] === achTab));
-  document.querySelectorAll('#scr-ach [data-act=ach-tab]').forEach(b => b.classList.toggle('pri', b.dataset.tab === achTab));
+  }
+  achTabUI();
   $('achBody').innerHTML = `<div class="asum"><div class="anum"><b>${tot}</b><span>/${ACH.length}</span><em>${pc}%</em></div><div class="abar"><i style="width:${pc}%"></i></div><div class="agr">${gc('b')}${gc('s')}${gc('g')}</div></div>
 ${body}`;
   /* 업적 이름이 칸보다 길면 줄바꿈 대신 글자를 조금 줄임 */
@@ -5015,18 +5053,14 @@ const hsFakeTop = k => (HS_TWO.has(k) ? 11500 : 9000) * (k.endsWith('-classic') 
 const HS_RESET = false, HS_VER = 3;
 function hsMigrate() {
   if (HS_RESET && DB.hsv !== HS_VER) { DB.hs = {}; DB.hsv = HS_VER; }
-  if (DB.hsFake !== 3) { /* 이미 만들어진 가짜 기록만 새 점수·이름으로 바꿈(내 기록은 그대로) */
-    for (const k in DB.hs || {}) { const top = hsFakeTop(k), nm = hsFakeNames(k); let i = 0; for (const e of DB.hs[k]) if (e.fake) { e.s = Math.round(top * (1 - i * .08) / 50) * 50; e.n = nm[i % 10]; i++; } DB.hs[k].sort(hsCmp); }
-    DB.hsFake = 3;
+  if (DB.hsFake !== 4) { /* v2.38.0: 가짜 기록 모두 지움(사용자 2026-12-17 "가짜 순위는 온라인·오프라인 모두 삭제"), 내 기록은 그대로 */
+    for (const k in DB.hs || {}) { DB.hs[k] = DB.hs[k].filter(e => !e.fake); if (!DB.hs[k].length) delete DB.hs[k]; }
+    DB.hsFake = 4;
   }
 }
 function hsList(k) {
-  DB.hs = DB.hs || {}; if (DB.hsFake !== 3 || (HS_RESET && DB.hsv !== HS_VER)) { hsMigrate(); persist(); }
-  if (!DB.hs[k]) { /* 가짜 기본 기록 */
-    const top = hsFakeTop(k);
-    DB.hs[k] = hsFakeNames(k).map((n, i) => ({ n, s: Math.round(top * (1 - i * .08) / 50) * 50, t: 0, r: HS_FAKE_R[i], fake: 1 }));
-  }
-  return DB.hs[k];
+  DB.hs = DB.hs || {}; if (DB.hsFake !== 4 || (HS_RESET && DB.hsv !== HS_VER)) { hsMigrate(); persist(); }
+  return DB.hs[k] || (DB.hs[k] = []); /* v2.38.0: 가짜 기본 기록 없음 */
 }
 const HS_RK = ['perfect', 'excellent', 'great', 'nice', 'good', 'clear', 'none']; /* none = 막힌 판 기록(표시 없이 맨 아래 등급) */
 const hsCmp = (a, b) => (HS_RK.indexOf(a.r || 'clear') - HS_RK.indexOf(b.r || 'clear')) || (b.s - a.s) || ((a.t || 1e9) - (b.t || 1e9)) || ((a.d || 0) - (b.d || 0));
@@ -5038,10 +5072,14 @@ function hsAdd(k, e) {
 }
 const hsDate = d => { if (!d) return '—'; const t = new Date(d); return String(t.getMonth() + 1).padStart(2, '0') + '.' + String(t.getDate()).padStart(2, '0'); };
 const HS_BULB = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
-/* 모든 줄 같은 형식: 순위 · 등급 · 이름 · 점수 · 시간 · 날짜 · 가이드(전구) */
+/* v2.38.0 이름 왼쪽 아이콘: 기본 카드 무늬 4개(S·C·H·D) + 딴 업적 아이콘(업적 id, 동·은·금 메달 테두리). 모르는 값·없음은 ♠ */
+const HS_SUIT = { S: '♠', C: '♣', H: '♥', D: '♦' };
+const hsIcOK = c => !!(c && (HS_SUIT[c] || (ACHM[c] && DB.ach[c])));
+function hsIc(c) { const a = c && !HS_SUIT[c] && ACHM[c]; return a ? `<var class="hic">${achIco(a)}</var>` : `<var class="hic su su-${HS_SUIT[c] ? c : 'S'}">${HS_SUIT[c] || '♠'}</var>`; }
+/* 모든 줄 같은 형식: 순위 · 등급 · 아이콘 · 이름 · 점수 · 시간 · 날짜 · 가이드(전구) */
 function hsRow(e, i, cls = '', d = 0) {
   const g = HS_G[e.r || 'clear'], guide = !e.fake && !hsClean(e);
-  return `<div class="hr ${cls}" data-i="${i}" style="--d:${d}"><i>${i + 1}</i><em class="g-${g[1]}">${g[0]}</em><span>${e.n.replace(/ /g, '&nbsp;')}</span><b>${num(e.s)}</b><small>${e.t ? fmt(e.t) : '—'}</small><small>${hsDate(e.d)}</small><q title="${guide ? '가이드 있음' : ''}">${guide ? HS_BULB : ''}</q></div>`;
+  return `<div class="hr ${cls}" data-i="${i}" style="--d:${d}"><i>${i + 1}</i><em class="g-${g[1]}">${g[0]}</em>${hsIc(e.ic)}<span>${e.n.replace(/ /g, '&nbsp;')}</span><b>${num(e.s)}</b><small>${e.t ? fmt(e.t) : '—'}</small><small>${hsDate(e.d)}</small><q title="${guide ? '가이드 있음' : ''}">${guide ? HS_BULB : ''}</q></div>`;
 }
 /* 결과 창(아래)은 그대로 두고, 그 위 빈 공간에 순위표 창을 띄움 */
 function hsMount(html) {
@@ -5090,17 +5128,26 @@ function hsCompact(k, sc) {
 /* ===== v2.34.0 온라인 순위표 (Supabase, GitHub Pages 공개용) =====
    클리어·막힘 기록을 올림(사용자 2026-12-17: 막힘도 OK, 같은 이름 여러 명 OK, 조작 방지 (가)). 온라인 순위표에도 가짜 기록을 섞어 보여 줌(기기마다 같은 가짜 목록이라 모두에게 같게 보임). 처음 클리어 때 한 번 동의를 물음(#47) — 거절하면 기기 안 기록만.
    서버에서는 이름 5글자·등급·점수/시간 범위만 검사(조작 방지 (가)안). 기기마다 보이지 않는 ID(dev)로 내 기록을 구분 */
-const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.37.0' };
+const OL = { url: 'https://yjfgmtrmphiehgyfgnol.supabase.co', key: 'sb_publishable_Soc-5E06jrIzYifTOa4Siw_ueLKGrbL', ver: 'v2.38.0' };
 /* v2.35.2: 기기 ID를 settings.dev에 넣었더니 개발 모드 켜짐으로 읽혀 🛠 버튼이 보였음 → olId로 옮김(이미 만든 ID는 그대로 이어 씀) */
 if (typeof DB.settings.dev === 'string') { if (!DB.settings.olId) DB.settings.olId = DB.settings.dev; delete DB.settings.dev; }
 const olDev = () => DB.settings.olId || (DB.settings.olId = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2)));
 const olOn = () => DB.settings.online === true;
 async function olFetch(path, opt = {}) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-  try { const r = await fetch(OL.url + '/rest/v1/' + path, Object.assign({ signal: ctl.signal }, opt, { headers: Object.assign({ apikey: OL.key, 'Content-Type': 'application/json' }, opt.headers || {}) })); if (!r.ok) { const er = new Error('HTTP ' + r.status); er.status = r.status; throw er; } return r.status === 204 || r.status === 201 ? null : r.json(); }
+  try { const r = await fetch(OL.url + '/rest/v1/' + path, Object.assign({ signal: ctl.signal }, opt, { headers: Object.assign({ apikey: OL.key, 'Content-Type': 'application/json' }, opt.headers || {}) })); if (!r.ok) { const er = new Error('HTTP ' + r.status); er.status = r.status; try { er.body = await r.text(); } catch (x) { } throw er; } return r.status === 204 || r.status === 201 ? null : r.json(); }
   finally { clearTimeout(to); }
 }
-const olRow = (k, e) => ({ game: k, name: (e.n || 'AAAAA').slice(0, 5), score: Math.round(e.s), grade: e.r || 'clear', time_s: Math.round(e.t || 0), hints: e.h || 0, undos: e.u || 0, seed: e.seed != null ? String(e.seed) : null, device: olDev(), ver: OL.ver });
+const olRow = (k, e) => ({ game: k, name: (e.n || 'AAAAA').slice(0, 5), score: Math.round(e.s), grade: e.r || 'clear', time_s: Math.round(e.t || 0), hints: e.h || 0, undos: e.u || 0, seed: e.seed != null ? String(e.seed) : null, device: olDev(), ver: OL.ver, icon: e.ic || 'S' });
+/* v2.38.0: 서버에 icon 칸이 아직 없으면(SQL 실행 전) 그 칸을 빼고 다시 보냄 */
+let olNoIc = false;
+const olIcErr = er => er && er.status === 400 && /icon/i.test(er.body || '');
+async function olPost(rows) {
+  const send = R => olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(Array.isArray(R) ? R.map(olQRow) : olQRow(R)) });
+  const strip = R => Array.isArray(R) ? R.map(r => { const o = Object.assign({}, r); delete o.icon; return o; }) : (o => (delete o.icon, o))(Object.assign({}, R));
+  if (olNoIc) return send(strip(rows));
+  try { return await send(rows); } catch (er) { if (!olIcErr(er)) throw er; olNoIc = true; return send(strip(rows)); }
+}
 /* v2.36.0 기록 통합(사용자 2026-12-17): 순위표를 '내 기기 / 온라인'으로 나누지 않음.
    온라인 켜짐 → 마지막으로 받은 온라인 순위표(DB.olC, 기기에 보관) + 아직 못 올린 내 기록을 합쳐 보여 줌.
    인터넷이 되면 못 올린 기록부터 올리고 순위표를 다시 받아 맞춤. 온라인 꺼짐 → 기기 안 기록만.
@@ -5110,8 +5157,8 @@ function olMark(k, d) { const e = d && hsList(k).find(x => !x.fake && x.d === d)
 function olSubmit(k, e) {
   if (!olOn() || !e || e.fake || e.ol) return Promise.resolve();
   e.ol = 1; persist(); const row = olRow(k, e);
-  return olFlushNow().then(() => olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }))
-    .then(() => { e.ol = 2; persist(); }, er => { if (olBad(er)) { e.ol = 3; persist(); return; } (DB.olQ = DB.olQ || []).push(Object.assign(row, { _d: e.d })); DB.olQ = DB.olQ.slice(-300); persist(); });
+  return olFlushNow().then(() => olPost(row))
+    .then(() => { e.ol = 2; olUp(k); persist(); }, er => { if (olBad(er)) { e.ol = 3; persist(); return; } (DB.olQ = DB.olQ || []).push(Object.assign(row, { _d: e.d })); DB.olQ = DB.olQ.slice(-300); persist(); });
 }
 /* v2.36.1: 서버가 거절한 줄(규칙 위반 400 등)은 다시 보내도 계속 거절됨 → 버림. 429(너무 잦음)·연결 실패·서버 오류만 다시 시도 */
 const olBad = er => er && er.status >= 400 && er.status < 500 && er.status !== 408 && er.status !== 429;
@@ -5120,11 +5167,11 @@ function olFlushNow() {
   if (!olOn() || !(DB.olQ || []).length) return Promise.resolve();
   if (olFlushing) return olFlushing;
   const Q = DB.olQ; DB.olQ = []; persist();
-  return olFlushing = olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(Q.map(olQRow)) })
-    .then(() => { Q.forEach(r => olMark(r.game, r._d)); persist(); }, async err => {
+  return olFlushing = olPost(Q)
+    .then(() => { Q.forEach(r => { olMark(r.game, r._d); olUp(r.game); }); persist(); }, async err => {
       if (!olBad(err)) { DB.olQ = Q.concat(DB.olQ || []).slice(-300); persist(); throw err; }
       const keep = []; /* 한 줄 때문에 묶음 전체가 거절됨 → 한 줄씩 다시 */
-      for (const r of Q) { try { await olFetch('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(olQRow(r)) }); olMark(r.game, r._d); } catch (e2) { if (olBad(e2)) { const x = r._d && hsList(r.game).find(y => !y.fake && y.d === r._d); if (x) x.ol = 3; } else keep.push(r); } }
+      for (const r of Q) { try { await olPost(r); olMark(r.game, r._d); olUp(r.game); } catch (e2) { if (olBad(e2)) { const x = r._d && hsList(r.game).find(y => !y.fake && y.d === r._d); if (x) x.ol = 3; } else keep.push(r); } }
       DB.olQ = keep.concat(DB.olQ || []).slice(-300); persist(); if (keep.length) throw err;
     })
     .finally(() => { olFlushing = null; });
@@ -5135,14 +5182,32 @@ if (DB.olMig !== 36) { for (const k in DB.hs || {}) for (const e of DB.hs[k]) if
 /* 온라인 순위 받기: 못 올린 기록 먼저 올림 → 등급·점수·시간 순 상위 100 + (100위 밖이면) 내 최고 기록. 받은 표는 기기에 보관 */
 async function olTop(k) {
   await olFlushNow().catch(() => { }); /* v2.36.1: 못 올린 기록이 있어도 순위표는 받음 */
-  const sel = 'select=name,score,grade,time_s,hints,undos,created_at,device&order=grade_rank.asc,score.desc,time_s.asc';
-  const L = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&${sel}&limit=100`);
+  let sel = `select=name,score,grade,time_s,hints,undos,created_at,device${olNoIc ? '' : ',icon'}&order=grade_rank.asc,score.desc,time_s.asc`;
+  let L; try { L = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&${sel}&limit=100`); } catch (er) { if (olNoIc || !olIcErr(er)) throw er; olNoIc = true; sel = sel.replace(',icon', ''); L = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&${sel}&limit=100`); }
   let mine = null; if (!L.some(x => x.device === olDev())) { const M = await olFetch(`scores?game=eq.${encodeURIComponent(k)}&device=eq.${olDev()}&${sel}&limit=1`); mine = M && M[0] || null; }
   const C = (DB.olC = DB.olC || {});
   C[k] = { L: L.map(olE), mine: mine ? olE(mine) : null, at: Date.now() }; persist();
+  rankAch(k);
   return C[k];
 }
-const olE = x => { const o = { n: x.name, s: x.score, r: x.grade, t: x.time_s, d: Date.parse(x.created_at) }; if (x.hints) o.h = x.hints; if (x.undos) o.u = x.undos; if (x.device === olDev()) o.me = 1; return o; };
+/* v2.38.0 랭킹 업적: 올라간 기록 수(게임별)와, 올라간 내 클리어 기록이 받은 표에서 몇 위였는지 */
+const olSt = () => { const st = DB.stats || (DB.stats = {}); st.olN = st.olN || {}; st.olBest = st.olBest || {}; return st; };
+function olUp(k) { const st = olSt(); st.olN[k] = (st.olN[k] || 0) + 1; unlock('rk_first'); if (st.olN[k] >= 10) unlock('rk_rec10'); }
+function rankAch(k) {
+  const C = DB.olC && DB.olC[k]; if (!C) return; const st = olSt();
+  for (const e of hsList(k)) {
+    if (e.fake || e.ol !== 2 || e.rkd || (e.r || 'clear') === 'none') continue;
+    const i = uniIdx(C.L, e); if (i < 0) continue; e.rkd = 1;
+    const r = i + 1; if (!st.olBest[k] || r < st.olBest[k]) st.olBest[k] = r;
+  }
+  const B = st.olBest, rk = Object.values(B);
+  if (rk.some(r => r <= 100)) unlock('rk_100'); if (rk.some(r => r <= 10)) unlock('rk_10'); if (rk.some(r => r === 1)) unlock('rk_1');
+  const g10 = new Set(Object.keys(B).filter(x => B[x] <= 10).map(x => x.replace('-classic', '')));
+  if (g10.size >= 3) unlock('rk_3g'); if (ACH_GAMES.every(g => g10.has(g))) unlock('rk_9g');
+  if (Object.keys(B).some(x => x.endsWith('-classic') && B[x] === 1)) unlock('rk_cl1');
+  persist();
+}
+const olE = x => { const o = { n: x.name, s: x.score, r: x.grade, t: x.time_s, d: Date.parse(x.created_at) }; if (x.icon) o.ic = x.icon; if (x.hints) o.h = x.hints; if (x.undos) o.u = x.undos; if (x.device === olDev()) o.me = 1; return o; };
 /* 통합 순위표 한 벌: { L, mine, at(마지막으로 받은 때, 없으면 0), ol(온라인 표인지) } */
 function uniList(k) {
   const loc = hsList(k);
@@ -5150,7 +5215,7 @@ function uniList(k) {
   const C = DB.olC && DB.olC[k];
   if (!C) return { L: loc, mine: null, at: 0, ol: true }; /* 아직 한 번도 못 받음 → 기기 기록으로 대신 */
   const pend = loc.filter(e => !e.fake && e.ol && (e.ol === 1 || (e.d || 0) > C.at)); /* 받은 표에 아직 없는 내 기록 */
-  const L = C.L.concat(loc.filter(e => e.fake), pend).sort(hsCmp);
+  const L = C.L.concat(pend).sort(hsCmp);
   const mine = C.mine && !L.some(e => e.me || (!e.fake && loc.includes(e))) ? C.mine : null;
   return { L, mine, at: C.at, ol: true };
 }
@@ -5159,7 +5224,7 @@ const uniIdx = (L, e) => { if (!e) return -1; const i = L.indexOf(e); return i >
 const uniMine = (L, loc) => e => !e.fake && (e.me || loc.includes(e));
 /* 기록 화면·결과 창 공용: 순위표 줄 HTML */
 function uniHTML(k, U, me, full, cls) {
-  if (!U.L.length) return '<p class="rnone">아직 없어요</p>';
+  if (!U.L.length) return U.ol ? `<p class="olst">${olFail[k] ? `⚠ 온라인 연결 안 됨(${olFail[k]})` : ''}</p>` : ''; /* v2.38.0: 기록이 없으면 빈 채로(사용자) */
   const loc = hsList(k), isM = uniMine(U.L, loc);
   return hsRowsHTML(U.L, me, full, (e, i, j) => (isM(e) ? 'mine' : '') + (i === me ? ' me' : '') + (cls ? cls(e, i, j) : ''))
     + (U.mine ? `<div class="hr gap"><i>⋯</i></div>${hsRow(U.mine, 100, 'mine').replace('<i>101</i>', '<i>100+</i>')}` : '')
@@ -5175,6 +5240,15 @@ function olAsk(p, then) {
   p.innerHTML = `<div class="ht">ONLINE RANKING</div><p class="olq">이 기록을 <b>온라인 순위표</b>에 올릴까요?<br><small>올라가는 것: 이름 5글자 · 점수 · 등급 · 시간 · 힌트/물리기 횟수 · 판 번호, 그리고 기기를 구분하는 무작위 번호(개인 정보 아님). 언제든 옵션에서 끌 수 있어요.</small></p><div class="hok"><button class="btn" type="button" data-v="0">기기에만</button><button class="btn pri" type="button" data-v="1">올리기</button></div>`;
   p.querySelectorAll('.hok .btn').forEach(b => b.onclick = ev => { ev.stopPropagation(); DB.settings.online = b.dataset.v === '1'; persist(); sfx('select'); then(); });
 }
+/* 아이콘 고르기: 카드 무늬 4개 + 딴 업적(같은 그림·등급은 하나만) */
+function hsIcPick(p, cb) {
+  const seen = new Set(), got = ACH.filter(a => DB.ach[a[0]] && !seen.has(a[1] + a[4]) && seen.add(a[1] + a[4]));
+  const cell = c => `<button type="button" class="hip ${c === DB.hsIcon ? 'on' : ''}" data-c="${c}" title="${HS_SUIT[c] ? '' : achName(ACHM[c])}">${hsIc(c)}</button>`;
+  const o = document.createElement('div'); o.className = 'hipk';
+  o.innerHTML = `<div class="ht">ICON</div><div class="hipg">${['S', 'C', 'H', 'D'].map(cell).join('')}${got.map(a => cell(a[0])).join('')}</div>${got.length ? '' : '<p class="hipn">업적을 따면 그 아이콘도 고를 수 있어요</p>'}`;
+  o.onclick = ev => { ev.stopPropagation(); const b = ev.target.closest('.hip'); if (b) { sfx('click'); cb(b.dataset.c); } o.remove(); };
+  p.appendChild(o);
+}
 function hsEntry(k, e) {
   say(LR('K13', 'K16'), { pr: 2, queue: !!(CD.cur && performance.now() < CD.cur.until) });
   const p = hsMount(''); if (!p) return; p.classList.add('entry'); p._brdK = null;
@@ -5184,9 +5258,13 @@ function hsEntry(k, e) {
   const draw = () => {
     p.querySelector('.reels').innerHTML = nm.map((v, i) => { const ch = j => HS_CH[(j + HS_CH.length) % HS_CH.length].replace(' ', '&nbsp;'); return `<div class="rl ${i === cur ? 'cur' : ''}" data-i="${i}"><s>${ch(v - 1)}</s><b>${ch(v)}</b><s>${ch(v + 1)}</s></div>`; }).join('');
   };
-  p.innerHTML = `<div class="ht">NEW RECORD · ${ord}</div><div class="hsc">${num(e.s)}</div><div class="reels"></div><div class="hok"><button class="btn pri" type="button">OK</button></div>`;
+  if (!hsIcOK(DB.hsIcon)) DB.hsIcon = 'S';
+  p.innerHTML = `<div class="ht">NEW RECORD · ${ord}</div><div class="hsc">${num(e.s)}</div><div class="hnm"><button class="hicb" type="button" aria-label="아이콘 고르기"></button><div class="reels"></div></div><div class="hok"><button class="btn pri" type="button">OK</button></div>`;
   draw();
-  const save = () => { e.n = nm.map(v => HS_CH[v]).join(''); DB.hsName = e.n; persist(); };
+  const icb = p.querySelector('.hicb'), icDraw = () => { icb.innerHTML = hsIc(DB.hsIcon); };
+  icDraw();
+  icb.onclick = ev => { ev.stopPropagation(); sfx('select'); hsIcPick(p, c => { DB.hsIcon = c; e.ic = c; persist(); icDraw(); }); };
+  const save = () => { e.n = nm.map(v => HS_CH[v]).join(''); e.ic = DB.hsIcon; DB.hsName = e.n; persist(); };
   const bump = (i, d) => { nm[i] = (nm[i] + d + HS_CH.length) % HS_CH.length; cur = i; sfx('click'); vibrate(8); draw(); save(); };
   const reels = p.querySelector('.reels'); let drag = null;
   reels.onpointerdown = ev => { const r = ev.target.closest('.rl'); if (!r) return; ev.preventDefault(); drag = { i: +r.dataset.i, y: ev.clientY, x: ev.clientX, acc: 0, moved: false, r }; cur = drag.i; draw(); try { reels.setPointerCapture(ev.pointerId); } catch (x) { } };
@@ -6541,9 +6619,9 @@ const ACT = {
   'story-open': el => storyOpen(el.dataset.id),
   'story-back': () => show('story'),
   'story-ff': () => storyFF(),
-  'go-ach': el => { if (screen === 'home') DB.badge.ach = 0; achReturn = screen === 'ach' ? achReturn : screen; achTab = (el && el.dataset.tab) || achTab; show('ach'); },
+  'go-ach': el => { if (screen === 'home') DB.badge.ach = 0; achReturn = screen === 'ach' ? achReturn : screen; achTab = (el && el.dataset.tab) || achTab; show('ach'); { const sc = document.querySelector('#scr-ach .scroll'); if (sc && !sc._spy) { sc._spy = 1; sc.addEventListener('scroll', achSpy, { passive: true }); } } requestAnimationFrame(() => achJump(achTab, false)); },
   'ach-back': () => show(achReturn || 'home'),
-  'ach-tab': el => { achTab = el.dataset.tab; renderAch(); document.querySelector('#scr-ach .scroll').scrollTop = 0; },
+  'ach-tab': el => { sfx('select'); achJump(el.dataset.tab, true); },
   'go-select': () => {
     if (screen === 'game' && S && (S.done || S.stuck) && ulkPending()) return ulkGate(() => ACT['go-select']()); /* v2.35.0 결과 창 → 해금 안내 페이지 */
     closeModal();
